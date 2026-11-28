@@ -1,6 +1,42 @@
-.overlay { position: fixed; inset: 0; z-index: 9999; background: #8b2fc0; overflow: hidden; display: grid; place-items: center; }
-.brandOpening { display: grid; justify-items: center; gap: 17px; }
-.brandOpening img { width: 160px; height: 160px; object-fit: contain; animation: openingFloat 2s ease-in-out infinite; }
-.wordmarkSurface { background: #fff; padding: 14px 24px; border-radius: 21px; box-shadow: 0 15px 48px #35114b35; }
-@keyframes openingFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
-@media (prefers-reduced-motion: reduce) { .brandOpening img { animation: none; } }
+/* Compact, background-free assets on a single continuous purple splash. */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: #8a33c0;
+}
+.stage {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  height: 100dvh;
+  isolation: isolate;
+}
+.face {
+  position: absolute;
+  top: clamp(110px, 22vh, 220px);
+  left: 50%;
+  width: min(62vw, 255px);
+  height: auto;
+  object-fit: contain;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.logo {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(55px, 10vh, 100px);
+  width: min(74%, 310px);
+  height: auto;
+  max-height: 32dvh;
+  object-fit: contain;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+@media (max-height: 680px) {
+  .face { top: clamp(75px, 20vh, 145px); width: min(62vw, 225px); }
+  .logo { bottom: clamp(20px, 7vh, 48px); width: min(74%, 295px); }
+}

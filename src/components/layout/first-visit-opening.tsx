@@ -3,22 +3,13 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import styles from "./first-visit-opening.module.css";
-import { BrandWordmark } from "./brand-wordmark";
 
-const KEY = "dentora.opening.seen.v1";
-
-/** Runs once per browser tab session, never blocks navigation after hydration. */
+/** Show on each full site entry/reload, but not on internal SPA route changes. */
 export function FirstVisitOpening() {
-  const [visible, setVisible] = useState(false);
+  // Rendering the splash in the first paint avoids a flash of the page before hydration.
+  const [visible, setVisible] = useState(true);
 
   useEffect(() => {
-    try {
-      if (sessionStorage.getItem(KEY)) return;
-      sessionStorage.setItem(KEY, "1");
-    } catch {
-      // Storage may be disabled; the opening still works for this mount.
-    }
-    setVisible(true);
     let ready = document.readyState === "complete";
     let minimumElapsed = false;
     let closed = false;
@@ -30,9 +21,10 @@ export function FirstVisitOpening() {
     };
     const onLoad = () => { ready = true; dismiss(); };
     if (!ready) window.addEventListener("load", onLoad, { once: true });
-    const minimum = window.setTimeout(() => { minimumElapsed = true; dismiss(); }, 700);
-    // A failed resource must not leave the user stuck behind the opening.
-    const maximum = window.setTimeout(() => { closed = true; setVisible(false); }, 8000);
+    // One full blink loop is visible even if the site loads immediately.
+    const minimum = window.setTimeout(() => { minimumElapsed = true; dismiss(); }, 3000);
+    // Preserve the original escape hatch if a browser resource never completes.
+    const maximum = window.setTimeout(() => { closed = true; setVisible(false); }, 15000);
     return () => {
       window.removeEventListener("load", onLoad);
       window.clearTimeout(minimum);
@@ -43,9 +35,25 @@ export function FirstVisitOpening() {
   if (!visible) return null;
   return (
     <div className={styles.overlay} role="status" aria-label="Zahn Uni wird geöffnet" aria-live="polite">
-      <div className={styles.brandOpening}>
-        <Image src="/mascots/pro.png" alt="" width={160} height={160} priority unoptimized />
-        <div className={styles.wordmarkSurface}><BrandWordmark large /></div>
+      <div className={styles.stage}>
+        <Image
+          className={styles.face}
+          src="/branding/zahn-uni-opening-face.webp"
+          alt=""
+          width={540}
+          height={405}
+          priority
+          unoptimized
+        />
+        <Image
+          className={styles.logo}
+          src="/branding/zahn-uni-rabbit-and-tooth.png"
+          alt="Zahn Uni"
+          width={910}
+          height={560}
+          priority
+          unoptimized
+        />
       </div>
     </div>
   );
