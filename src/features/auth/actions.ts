@@ -33,5 +33,8 @@ export async function loginAction(_state: { error: string }, form: FormData) {
 }
 export async function logoutAction() {
   await clearTestSession();
-  await signOut({ redirectTo: "/anmelden" });
+  // Auth.js may use AUTH_URL for redirects; never send a live user to localhost.
+  await signOut({ redirect: false });
+  // Next.js resolves this relative path against the current request origin.
+  redirect("/anmelden");
 }
