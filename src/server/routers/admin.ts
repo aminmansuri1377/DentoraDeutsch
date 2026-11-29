@@ -2,6 +2,7 @@ import { courseImportSchema } from "@/features/admin/content-schema";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { router, adminProcedure } from "../trpc";
+import { assertPublishable } from "../panel/content-integrity";
 export const adminRouter = router({
   specialties: adminProcedure.query(({ ctx }) =>
     ctx.db.specialty.findMany({ orderBy: { position: "asc" } }),
@@ -116,6 +117,7 @@ export const adminRouter = router({
       z.object({ id: z.string(), reviewerName: z.string().min(3).max(100) }),
     )
     .mutation(async ({ ctx, input }) => {
+      await assertPublishable(ctx.db, input.id);
       const lesson = await ctx.db.lesson.findUniqueOrThrow({
         where: { id: input.id },
         include: {
@@ -124,7 +126,6 @@ export const adminRouter = router({
         },
       });
       if (
-        !lesson.blocks.length ||
         !lesson.questions.length ||
         lesson.questions.some(
           (q) => q.options.filter((a) => a.isCorrect).length !== 1,

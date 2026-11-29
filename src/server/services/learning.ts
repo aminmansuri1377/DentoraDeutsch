@@ -3,6 +3,10 @@ import { setTimeout as delay } from "node:timers/promises";
 import { atomic } from "../transaction";
 import { requireLesson } from "./access";
 import {
+  lessonSequence,
+  normalizeLetterAnswer,
+} from "@/features/learning/content-tree";
+import {
   dayKey,
   nextStreak,
   regenerateHearts,
@@ -36,7 +40,7 @@ export async function startLesson(userId: string, lessonId: string) {
           optionId: true,
           correct: true,
           submittedText: true,
-          question: { select: { explanation: true } },
+          question: { select: { explanation: true, explanationContent: true } },
         },
       });
       return {
@@ -44,6 +48,7 @@ export async function startLesson(userId: string, lessonId: string) {
         answers: answers.map(({ question, ...answer }) => ({
           ...answer,
           explanation: question.explanation,
+          explanationContent: question.explanationContent,
         })),
       };
     }
@@ -123,20 +128,28 @@ export async function submitAnswer(
         code: "CONFLICT",
         message: "Die Lektion wurde aktualisiert. Bitte neu starten.",
       });
-    const questions = await tx.question.findMany({
+    const unorderedQuestions = await tx.question.findMany({
       where: { lessonId: attempt.lessonId },
       orderBy: { position: "asc" },
       include: { options: true },
     });
+    const blocks = await tx.lessonBlock.findMany({
+      where: { lessonId: attempt.lessonId },
+      orderBy: { position: "asc" },
+      select: { id: true, stepPosition: true },
+    });
+    const questions = lessonSequence(blocks, unorderedQuestions)
+      .filter((entry) => entry.type === "question")
+      .map((entry) => entry.item);
     const answered = await tx.attemptAnswer.findMany({ where: { attemptId } });
     const previous = answered.find((a) => a.questionId === questionId);
     const question = questions.find((q) => q.id === questionId);
     if (!question) throw new TRPCError({ code: "BAD_REQUEST" });
     const letterAnswer = question.kind === "LETTER_ORDER";
-    const normalizedText = submittedText
-      ?.normalize("NFC")
-      .trim()
-      .toLocaleUpperCase("de-DE");
+    const normalizedText =
+      submittedText === undefined
+        ? undefined
+        : normalizeLetterAnswer(submittedText);
     if (letterAnswer && !normalizedText)
       throw new TRPCError({
         code: "BAD_REQUEST",
@@ -153,7 +166,9 @@ export async function submitAnswer(
     if (previous) {
       if (
         previous.optionId !== optionId ||
-        (letterAnswer && previous.submittedText !== normalizedText)
+        (letterAnswer &&
+          normalizeLetterAnswer(previous.submittedText ?? "") !==
+            normalizedText)
       )
         throw new TRPCError({
           code: "CONFLICT",
@@ -165,6 +180,7 @@ export async function submitAnswer(
         correct: previous.correct,
         submittedText: previous.submittedText,
         explanation: question.explanation,
+        explanationContent: question.explanationContent,
       };
     }
     const next = questions.find(
@@ -178,8 +194,7 @@ export async function submitAnswer(
     const option = question.options.find((o) => o.id === optionId);
     if (!option) throw new TRPCError({ code: "BAD_REQUEST" });
     const correct = letterAnswer
-      ? normalizedText ===
-        expectedWord!.text.normalize("NFC").trim().toLocaleUpperCase("de-DE")
+      ? normalizedText === normalizeLetterAnswer(expectedWord!.text)
       : option.isCorrect;
     const state = await tx.gameState.findUniqueOrThrow({ where: { userId } });
     const limitsDisabled = learningLimitsDisabled();
@@ -214,6 +229,7 @@ export async function submitAnswer(
       correct,
       submittedText: letterAnswer ? normalizedText : null,
       explanation: question.explanation,
+      explanationContent: question.explanationContent,
     };
   });
 }

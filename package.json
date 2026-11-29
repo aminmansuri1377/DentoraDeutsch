@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "node scripts/dev.mjs --auto-local",
-    "build": "npm run db:generate && next build",
+    "build": "npm run deploy:check && npm run db:generate && next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
@@ -16,7 +16,11 @@
     "dev:local": "node scripts/dev.mjs --local",
     "db:import:first-lesson": "tsx prisma/import-dentigo-first-lesson.ts",
     "db:import:paths": "tsx prisma/import-reference-paths.ts",
-    "storage:setup": "tsx scripts/setup-storage.ts"
+    "storage:setup": "tsx scripts/setup-storage.ts",
+    "deploy:check": "node scripts/check-deploy-content.mjs",
+    "db:import:german": "node --import tsx prisma/import-german-curriculum.ts",
+    "db:verify:german": "node --import tsx prisma/verify-german-curriculum.ts",
+    "storage:setup:courses": "node --import tsx scripts/setup-course-storage.ts"
   },
   "dependencies": {
     "@auth/prisma-adapter": "latest",

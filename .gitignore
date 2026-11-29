@@ -6,3 +6,15 @@ node_modules
 coverage
 
 .local-database/
+
+# Local import diagnostics (never shipped to the browser)
+.import-reports/
+
+# Educational source files belong outside this app; only the database is read at runtime.
+dentora-data*/
+deutsch traslate/
+output-*/
+**/lesson.json
+**/lesson.html
+*.patch
+*.zip

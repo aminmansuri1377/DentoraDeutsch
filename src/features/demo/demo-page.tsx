@@ -2,70 +2,21 @@
 import { useState } from "react";
 import Link from "next/link";
 import { AppShell } from "@/components/layout/app-shell";
-import { LearningDashboard } from "@/features/learning/components/learning-dashboard";
-import { LessonPlayer } from "@/features/learning/components/lesson-player";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { PageHeading } from "@/components/ui/page-heading";
 import { Empty } from "@/components/ui/feedback";
-import { demoCourses } from "./data";
+import { PreviewLearning, PreviewLesson } from "./preview-learning";
 export function DemoPage({ path }: { path: string[] }) {
-  const [demoScore, setDemoScore] = useState(0);
   const [liked, setLiked] = useState(false),
     [goal, setGoal] = useState(15),
     [period, setPeriod] = useState("Woche"),
     [message, setMessage] = useState("");
   const page = path[0] ?? "lernen";
   let content: React.ReactNode;
-  if (page === "lernen")
-    content = <LearningDashboard courses={demoCourses} name="Lea" demo />;
+  if (page === "lernen") content = <PreviewLearning />;
   else if (page === "lektion")
-    content = (
-      <LessonPlayer
-        demo
-        lesson={{
-          id: "demo",
-          title: "Pulpa: das lebendige Zentrum",
-          blocks: [
-            {
-              id: "b",
-              text: "Willkommen in deiner Beispiellektion. Lies einen kurzen Lernabschnitt, prüfe dein Wissen und sieh dir die Erklärung zu deiner Antwort an. Diese Vorschau demonstriert den Lernablauf; medizinische Inhalte werden vor Veröffentlichung fachlich geprüft.",
-            },
-          ],
-          questions: [
-            {
-              id: "q",
-              prompt: "Wie festigst du neu gelerntes Wissen?",
-              hint: "Aktives Erinnern hilft dir beim Lernen.",
-              options: [
-                {
-                  id: "a",
-                  text: "Durch regelmäßiges Wiederholen und Selbsttests.",
-                },
-                {
-                  id: "b",
-                  text: "Indem ich den Lerninhalt nie wieder ansehe.",
-                },
-              ],
-            },
-          ],
-        }}
-        onStart={async () => "demo-attempt"}
-        onAnswer={async (_a, _q, option) => {
-          setDemoScore(option === "a" ? 100 : 0);
-          return {
-            correct: option === "a",
-            explanation:
-              "Rufe Gelerntes aktiv ab und wiederhole es in zeitlichen Abständen.",
-          };
-        }}
-        onFinish={async () => ({
-          score: demoScore,
-          xp: demoScore >= 60 ? 25 : 0,
-        })}
-        onBookmark={async () => {}}
-      />
-    );
+    content = <PreviewLesson key={path[1] ?? "first"} id={path[1]} />;
   else if (page === "liga")
     content = (
       <>

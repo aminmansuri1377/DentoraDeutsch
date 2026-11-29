@@ -1,16 +1,22 @@
 import type { PanelField } from "./types";
 import { enumLabels } from "./labels";
 import { RelationSelect } from "./relation-select";
+import { CourseImageUpload } from "./course-image-upload";
+import { ContentTreeEditor } from "./content-tree-editor";
 export function RecordField({
   field,
   value,
   onChange,
   editing,
+  modelName,
+  contentKind,
 }: {
   field: PanelField;
   value: unknown;
   onChange: (value: unknown) => void;
   editing: boolean;
+  modelName?: string;
+  contentKind?: string;
 }) {
   const id = `field-${field.name}`;
   const required = field.required && !field.hasDefault && !editing;
@@ -27,6 +33,98 @@ export function RecordField({
       : value instanceof Date
         ? value.toISOString()
         : String(value);
+  if (modelName === "Question" && field.name === "letterBank") {
+    let bank: string[] = [];
+    try {
+      const parsed: unknown = JSON.parse(text);
+      if (
+        Array.isArray(parsed) &&
+        parsed.every((tile) => typeof tile === "string")
+      )
+        bank = parsed;
+    } catch {
+      /* Empty banks are valid for choice questions. */
+    }
+    return (
+      <div className="panel-field wide">
+        {label}
+        <div className="panel-letter-bank">
+          {bank.map((tile, index) => (
+            <label key={index}>
+              Buchstabe {index + 1}
+              <input
+                value={tile}
+                maxLength={2}
+                onChange={(event) =>
+                  onChange(
+                    JSON.stringify(
+                      bank.map((previous, i) =>
+                        i === index ? event.target.value : previous,
+                      ),
+                    ),
+                  )
+                }
+              />
+              <button
+                type="button"
+                onClick={() =>
+                  onChange(JSON.stringify(bank.filter((_, i) => i !== index)))
+                }
+              >
+                Entfernen
+              </button>
+            </label>
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={() => onChange(JSON.stringify([...bank, ""]))}
+        >
+          Buchstaben ergänzen
+        </button>
+        <p className="field-help">
+          Nur für Buchstabenfragen: Die Buchstaben müssen genau zur richtigen
+          Antwort passen. Leerzeichen im Lösungswort brauchen keinen Buchstaben.
+        </p>
+      </div>
+    );
+  }
+  if (
+    (modelName === "LessonBlock" &&
+      field.name === "text" &&
+      contentKind === "CONTENT_TREE") ||
+    (["Question", "AnswerOption"].includes(modelName ?? "") &&
+      ["content", "explanationContent"].includes(field.name))
+  )
+    return (
+      <div className="panel-field wide">
+        {label}
+        <ContentTreeEditor value={text} onChange={onChange} />
+        {!field.required && (
+          <button type="button" onClick={() => onChange(null)}>
+            Formatierten Inhalt entfernen
+          </button>
+        )}
+      </div>
+    );
+  if (modelName === "LessonBlock" && field.name === "mediaUrl")
+    return (
+      <div className="panel-field wide">
+        {label}
+        <CourseImageUpload value={text} onChange={onChange} />
+        <input
+          id={id}
+          value={text}
+          onChange={(event) => onChange(event.target.value || null)}
+          placeholder="https://…"
+        />
+        {text && (
+          <button type="button" onClick={() => onChange(null)}>
+            Zusätzliches Bild entfernen
+          </button>
+        )}
+      </div>
+    );
   if (field.type === "Boolean")
     return (
       <div className="panel-field">

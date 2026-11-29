@@ -26,6 +26,12 @@ beforeAll(async () => {
       "utf8",
     ),
   );
+  await pg.exec(
+    readFileSync(
+      "prisma/migrations/202611280001_german_curriculum/migration.sql",
+      "utf8",
+    ),
+  );
   state.db = new PrismaClient({ adapter: new PrismaPGlite(pg) });
   a = (
     await state.db.user.create({

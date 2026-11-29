@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { RichContent } from "./rich-content";
+import { safeContentUrl } from "../content-tree";
 const schema = z.object({
   title: z.string(),
   paragraphs: z.array(z.string()),
@@ -14,7 +16,32 @@ export function StudyCard({
   kind?: string;
   mediaUrl?: string | null;
 }) {
-  if (kind !== "STUDY_CARD") return <p className="lesson-text">{text}</p>;
+  if (kind === "CONTENT_TREE")
+    return (
+      <>
+        <RichContent value={text} />
+        {safeContentUrl(mediaUrl) && (
+          <img
+            src={safeContentUrl(mediaUrl)}
+            alt="Abbildung zur Lektion"
+            className="study-image"
+          />
+        )}
+      </>
+    );
+  if (kind !== "STUDY_CARD")
+    return (
+      <>
+        <p className="lesson-text">{text}</p>
+        {safeContentUrl(mediaUrl) && (
+          <img
+            src={safeContentUrl(mediaUrl)}
+            alt="Abbildung zur Lektion"
+            className="study-image"
+          />
+        )}
+      </>
+    );
   let parsed;
   try {
     parsed = schema.safeParse(JSON.parse(text));
@@ -31,8 +58,12 @@ export function StudyCard({
           {paragraph}
         </p>
       ))}
-      {mediaUrl && /^\/(?!\/)/.test(mediaUrl) && (
-        <img src={mediaUrl} alt={card.title} className="study-image" />
+      {safeContentUrl(mediaUrl) && (
+        <img
+          src={safeContentUrl(mediaUrl)}
+          alt={card.title}
+          className="study-image"
+        />
       )}
       {card.diagram && !mediaUrl && (
         <ol className="study-diagram" aria-label="Schematische Darstellung">

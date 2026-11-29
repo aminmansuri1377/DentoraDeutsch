@@ -49,7 +49,8 @@ export function metadata(name: string) {
           required: f.isRequired,
           hasDefault: f.hasDefaultValue,
           defaultValue: typeof f.default !== "object" ? f.default : undefined,
-          readonly: f.isUpdatedAt,
+          readonly:
+            f.isUpdatedAt || ["sourceKey", "sourceHash"].includes(f.name),
           primary: keys.includes(f.name),
           secret: secretNames.has(f.name),
           relation: relation?.type,

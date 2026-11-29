@@ -583,3 +583,121 @@
     padding: 45px 55px;
   }
 }
+
+/* Curriculum workspace and safe content editing */
+.curriculum-selects {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin: 24px 0;
+}
+.curriculum-selects select {
+  width: 100%;
+  margin-top: 6px;
+}
+.content-node-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0;
+}
+.content-node-actions > button:not(.button) {
+  padding: 8px 12px;
+  border: 1px solid #ddd6ea;
+  border-radius: 8px;
+  background: white;
+  color: #56347c;
+  cursor: pointer;
+}
+.curriculum-content {
+  padding: 24px;
+  margin-top: 24px;
+}
+.curriculum-records article {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 0;
+  border-bottom: 1px solid #eee8f5;
+}
+.curriculum-records article > div:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.curriculum-records small {
+  display: block;
+  color: #766782;
+  margin-top: 6px;
+}
+.curriculum-options {
+  padding: 20px;
+  background: #faf7fe;
+  border-radius: 16px;
+  margin-top: 25px;
+}
+.course-image-upload img {
+  max-width: 100%;
+  max-height: 250px;
+  object-fit: contain;
+  display: block;
+  margin: 12px 0;
+}
+.course-image-upload input[type="file"] {
+  width: 1px;
+  height: 1px;
+  position: absolute;
+  opacity: 0;
+}
+.course-image-upload label {
+  position: relative;
+  cursor: pointer;
+  width: max-content;
+}
+.content-tree-editor {
+  border: 1px solid #e6dcef;
+  border-radius: 12px;
+  padding: 16px;
+  min-width: 0;
+}
+.content-tree-editor details {
+  padding: 10px 0;
+  border-bottom: 1px solid #eee8f5;
+}
+.content-tree-editor summary {
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+.content-tree-editor textarea {
+  width: 100%;
+  margin: 6px 0 12px;
+}
+.content-tree-editor label {
+  display: block;
+  margin-top: 12px;
+}
+.panel-letter-bank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 12px 0;
+}
+.panel-letter-bank label {
+  width: 110px;
+}
+.panel-letter-bank input {
+  width: 70px;
+  text-align: center;
+  font-weight: 700;
+}
+@media (max-width: 850px) {
+  .curriculum-selects {
+    grid-template-columns: 1fr;
+  }
+  .curriculum-records article {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

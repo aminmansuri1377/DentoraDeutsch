@@ -32,8 +32,14 @@ beforeAll(async () => {
       "utf8",
     ),
   );
+  await pg.exec(
+    readFileSync(
+      "prisma/migrations/202611280001_german_curriculum/migration.sql",
+      "utf8",
+    ),
+  );
   state.db = new PrismaClient({ adapter: new PrismaPGlite(pg) });
-  lessonId = await importFirstLesson((fn) => fn(state.db));
+  lessonId = (await importFirstLesson((fn) => fn(state.db)))!;
 });
 afterAll(async () => {
   await state.db.$disconnect();

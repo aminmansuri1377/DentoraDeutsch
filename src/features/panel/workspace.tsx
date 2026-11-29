@@ -25,6 +25,7 @@ import type { PanelModel, PanelRecord } from "./types";
 import { RecordTable, displayValue } from "./record-table";
 import { RecordEditor } from "./record-editor";
 import { DeleteDialog } from "./delete-dialog";
+import { CurriculumManager } from "./curriculum-manager";
 const groupIcons: Record<string, typeof Database> = {
   Lerninhalte: BookOpen,
   "Mitglieder & Zugang": Users,
@@ -75,6 +76,13 @@ export function PanelWorkspace({
           />
         </label>
         <nav>
+          <Link
+            href="/panel/curriculum"
+            className={selected === "curriculum" ? "active" : ""}
+          >
+            <BookOpen size={17} />
+            Lehrplan bearbeiten
+          </Link>
           <Link href="/panel" className={!selected ? "active" : ""}>
             <Database size={17} />
             Übersicht
@@ -128,7 +136,9 @@ export function PanelWorkspace({
             <span className="avatar">AD</span>
           </span>
         </header>
-        {current ? (
+        {selected === "curriculum" ? (
+          <CurriculumManager models={models} />
+        ) : current ? (
           <ModelManager key={current.name} model={current} />
         ) : selected ? (
           <ErrorNotice message="Dieser Verwaltungsbereich existiert nicht." />
@@ -145,7 +155,12 @@ export function PanelWorkspace({
               </div>
               <div>
                 <BookOpen />
-                <strong>7</strong>
+                <strong>
+                  {
+                    models.filter((model) => model.group === "Lerninhalte")
+                      .length
+                  }
+                </strong>
                 <span>Bereiche für Lerninhalte</span>
               </div>
               <div>

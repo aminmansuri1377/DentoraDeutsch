@@ -13,7 +13,7 @@ const runner = createSeedRunner(
 try {
   await importLearningPaths(runner.run);
   console.log(
-    "IMPORT_OK: 17 Fachgebiete eingerichtet. Vorhandene Inhalte und Fortschritte bleiben erhalten.",
+    "IMPORT_OK: Bootstrap-Pfade geprüft; ein vorhandener deutscher Lehrplan bleibt erhalten.",
   );
 } catch {
   console.error(

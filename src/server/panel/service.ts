@@ -1,4 +1,9 @@
-import { touchContent } from "./content-integrity";
+import { contentText, parseContent } from "@/features/learning/content-tree";
+import {
+  relatedLesson,
+  touchContent,
+  validateContentFields,
+} from "./content-integrity";
 import { Prisma } from "@prisma/client";
 import { TRPCError } from "@trpc/server";
 import { db } from "../db";
@@ -41,7 +46,7 @@ function decodeKey(model: string, key: string) {
     });
   return decoded.where;
 }
-function publicRow(model: string, row: Row) {
+export function publicRow(model: string, row: Row) {
   const meta = metadata(model);
   return {
     key: recordKey(model, row),
@@ -107,13 +112,64 @@ export async function saveRecord(
   actorId: string | null,
 ) {
   const values = validateFields(model, data, !!key);
+  validateContentFields(model, values);
   try {
     return await db.$transaction(async (tx) => {
       const d = delegate(tx, model);
+      const previous = key
+        ? await d.findUnique({ where: decodeKey(model, key) })
+        : null;
+      const previousLesson = previous
+        ? await relatedLesson(tx, model, previous)
+        : undefined;
+      if (model === "Question" || model === "AnswerOption") {
+        const pairs =
+          model === "Question"
+            ? [
+                ["prompt", "content"],
+                ["explanation", "explanationContent"],
+              ]
+            : [["text", "content"]];
+        for (const [plain, rich] of pairs) {
+          if (typeof values[rich] === "string") {
+            const text = contentText(
+              parseContent(values[rich] as string) ?? [],
+            ).trim();
+            if (text) values[plain] = text;
+          } else if (plain in values && !(rich in values)) values[rich] = null;
+        }
+      }
       const row = key
         ? await d.update({ where: decodeKey(model, key), data: values })
         : await d.create({ data: values });
+      validateContentFields(model, row);
+      if (
+        model === "LessonBlock" &&
+        previous &&
+        previous.lessonId !== row.lessonId
+      )
+        await tx.lessonReference.updateMany({
+          where: { blockId: String(row.id) },
+          data: { lessonId: String(row.lessonId) },
+        });
+      if (model === "LessonReference" && row.blockId) {
+        const block = await tx.lessonBlock.findUnique({
+          where: { id: String(row.blockId) },
+        });
+        if (block?.lessonId !== row.lessonId)
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message:
+              "Quelle und Lernseite müssen zur gleichen Lektion gehören.",
+          });
+      }
       await touchContent(tx, model, row);
+      if (
+        previous &&
+        previousLesson &&
+        previousLesson !== (await relatedLesson(tx, model, row))
+      )
+        await touchContent(tx, "Lesson", { id: previousLesson });
       await tx.auditLog.create({
         data: {
           actorId,

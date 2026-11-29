@@ -1503,15 +1503,178 @@ details p {
   }
 }
 
-.study-card h2 { font-size: 1.4rem; line-height: 1.5; margin-bottom: 1rem; }
-.study-card .lesson-text { white-space: pre-line; margin-bottom: 1rem; }
-.study-image { width: 100%; max-width: 480px; height: auto; display: block; margin: 1.5rem auto; border-radius: 12px; }
-.study-diagram { list-style: none; padding: 0; display: grid; gap: 8px; }
-.study-diagram li { padding: 14px; border: 1px solid #ddd2f1; border-radius: 12px; background: #f5f0fc; text-align: center; }
-.letter-slots, .letter-bank { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 0; }
-.letter-slots { min-height: 64px; border-bottom: 2px solid #cbb7ee; margin-bottom: 12px; }
-.letter-bank button, .letter-slots button { min-width: 42px; min-height: 46px; border: 1px solid #d5c9e8; border-bottom-width: 3px; border-radius: 10px; background: #fff; color: #56319a; font: inherit; font-weight: 700; cursor: pointer; }
-.letter-bank button:disabled { opacity: .35; cursor: default; }
-.letter-slots strong { letter-spacing: .14em; overflow-wrap: anywhere; }
-.answers-binary { grid-template-columns: 1fr 1fr; }
-.lesson-actions { position: sticky; bottom: 78px; z-index: 2; background: #faf8ff; padding: 12px 0; }
+.study-card h2 {
+  font-size: 1.4rem;
+  line-height: 1.5;
+  margin-bottom: 1rem;
+}
+.study-card .lesson-text {
+  white-space: pre-line;
+  margin-bottom: 1rem;
+}
+.study-image {
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+  display: block;
+  margin: 1.5rem auto;
+  border-radius: 12px;
+}
+.study-diagram {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.study-diagram li {
+  padding: 14px;
+  border: 1px solid #ddd2f1;
+  border-radius: 12px;
+  background: #f5f0fc;
+  text-align: center;
+}
+.letter-slots,
+.letter-bank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 14px 0;
+}
+.letter-slots {
+  min-height: 64px;
+  border-bottom: 2px solid #cbb7ee;
+  margin-bottom: 12px;
+}
+.letter-bank button,
+.letter-slots button {
+  min-width: 42px;
+  min-height: 46px;
+  border: 1px solid #d5c9e8;
+  border-bottom-width: 3px;
+  border-radius: 10px;
+  background: #fff;
+  color: #56319a;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.letter-bank button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.letter-slots strong {
+  letter-spacing: 0.14em;
+  overflow-wrap: anywhere;
+}
+.answers-binary {
+  grid-template-columns: 1fr 1fr;
+}
+.lesson-actions {
+  position: sticky;
+  bottom: 78px;
+  z-index: 2;
+  background: #faf8ff;
+  padding: 12px 0;
+}
+
+/* Imported curriculum keeps lists, tables, figures and literature in source order. */
+.rich-content {
+  overflow-wrap: anywhere;
+  line-height: 1.75;
+  text-align: start;
+}
+.rich-content p {
+  white-space: pre-line;
+  margin: 0.7em 0;
+}
+.rich-content ul,
+.rich-content ol {
+  padding-inline-start: 1.5rem;
+  margin: 1rem 0;
+}
+.rich-content ul {
+  list-style: disc;
+}
+.rich-content ol {
+  list-style: decimal;
+}
+.rich-content h2,
+.rich-content h3,
+.rich-content h4 {
+  line-height: 1.45;
+  margin: 1rem 0 0.65rem;
+}
+.rich-content figure {
+  margin: 1.2rem 0;
+}
+.rich-content figcaption {
+  font-size: 0.85rem;
+  color: #766782;
+}
+.rich-content blockquote {
+  border-inline-start: 3px solid #9b6fd1;
+  background: #f7f1fd;
+  padding: 1rem;
+  border-radius: 8px;
+}
+.rich-content .content-table {
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 1rem 0;
+}
+.rich-content table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 280px;
+}
+.rich-content th,
+.rich-content td {
+  border: 1px solid #e0d5ec;
+  padding: 10px;
+  text-align: start;
+  vertical-align: top;
+}
+.rich-content th {
+  background: #f4ecfc;
+  font-weight: 700;
+}
+.rich-content pre {
+  white-space: pre-wrap;
+}
+.study-image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+  margin: 1rem auto;
+}
+.lesson-literature {
+  border-top: 1px solid #e5dced;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  text-align: start;
+  font-size: 0.85rem;
+}
+.lesson-literature ul {
+  padding-inline-start: 1.2rem;
+  list-style: disc;
+}
+.lesson-literature a {
+  color: #7544ad;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lesson-literature li {
+  margin: 0.65rem 0;
+  overflow-wrap: anywhere;
+}
+.lesson-literature small {
+  display: block;
+  color: #766782;
+}
+.answer .rich-content {
+  flex: 1;
+}
+.answer .rich-content p {
+  margin: 0;
+}

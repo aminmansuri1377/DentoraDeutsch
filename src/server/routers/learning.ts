@@ -3,6 +3,7 @@ import { protectedProcedure, router } from "../trpc";
 import { requireLesson } from "../services/access";
 import { startLesson, submitAnswer, finishLesson } from "../services/learning";
 import { getLearningCatalog } from "../services/catalog";
+import { readLessonContent } from "../services/lesson-content";
 export const learningRouter = router({
   questionBookmarks: protectedProcedure.query(({ ctx }) =>
     ctx.db.questionBookmark.findMany({
@@ -50,45 +51,7 @@ export const learningRouter = router({
     .input(z.object({ id: z.string() }))
     .query(async ({ ctx, input }) => {
       await requireLesson(ctx.db, ctx.userId, input.id);
-      const lesson = await ctx.db.lesson.findUniqueOrThrow({
-        where: { id: input.id },
-        select: {
-          id: true,
-          title: true,
-          blocks: { orderBy: { position: "asc" } },
-          questions: {
-            orderBy: { position: "asc" },
-            select: {
-              id: true,
-              prompt: true,
-              kind: true,
-              hint: true,
-              options: {
-                orderBy: { position: "asc" },
-                select: { id: true, text: true, isCorrect: true },
-              },
-            },
-          },
-        },
-      });
-      return {
-        ...lesson,
-        questions: lesson.questions.map((q) =>
-          q.kind === "LETTER_ORDER"
-            ? {
-                ...q,
-                options: [],
-                letters: Array.from(
-                  q.options.find((o) => o.isCorrect)?.text ?? "",
-                ).sort((a, b) => a.localeCompare(b, "de")),
-              }
-            : {
-                ...q,
-                options: q.options.map(({ id, text }) => ({ id, text })),
-                letters: undefined,
-              },
-        ),
-      };
+      return readLessonContent(ctx.db, { id: input.id });
     }),
   start: protectedProcedure
     .input(z.object({ lessonId: z.string() }))

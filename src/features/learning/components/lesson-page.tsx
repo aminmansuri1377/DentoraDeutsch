@@ -26,6 +26,7 @@ export function LessonPage({ id }: { id: string }) {
         id: l.id,
         title: l.title,
         blocks: l.blocks,
+        references: l.references,
         questions: l.questions.map((q) => ({
           ...q,
           options: q.options,
@@ -33,7 +34,9 @@ export function LessonPage({ id }: { id: string }) {
       }}
       onStart={async () => {
         const attempt = await start.mutateAsync({ lessonId: id });
-        void cache.invalidateQueries({ queryKey: api.profile.header.queryKey() });
+        void cache.invalidateQueries({
+          queryKey: api.profile.header.queryKey(),
+        });
         return attempt;
       }}
       onAnswer={async (attemptId, questionId, optionId, submittedText) => {
@@ -44,7 +47,9 @@ export function LessonPage({ id }: { id: string }) {
           submittedText,
         });
         void cache.invalidateQueries({ queryKey: api.profile.me.queryKey() });
-        void cache.invalidateQueries({ queryKey: api.profile.header.queryKey() });
+        void cache.invalidateQueries({
+          queryKey: api.profile.header.queryKey(),
+        });
         return response;
       }}
       onFinish={async (attemptId) => {
@@ -54,7 +59,9 @@ export function LessonPage({ id }: { id: string }) {
       }}
       onBookmark={async (shouldSave) => {
         await bookmark.mutateAsync({ lessonId: id, saved: shouldSave });
-        await cache.invalidateQueries({ queryKey: api.learning.saved.queryKey() });
+        await cache.invalidateQueries({
+          queryKey: api.learning.saved.queryKey(),
+        });
       }}
     />
   );

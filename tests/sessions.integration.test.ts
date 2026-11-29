@@ -43,7 +43,17 @@ beforeAll(async () => {
     readFileSync(
       "prisma/migrations/202610280001_initial/migration.sql",
       "utf8",
-    ) + readFileSync("prisma/migrations/202611040001_letter_questions/migration.sql", "utf8"),
+    ) +
+      readFileSync(
+        "prisma/migrations/202611040001_letter_questions/migration.sql",
+        "utf8",
+      ),
+  );
+  await pg.exec(
+    readFileSync(
+      "prisma/migrations/202611280001_german_curriculum/migration.sql",
+      "utf8",
+    ),
   );
   state.db = new PrismaClient({ adapter: new PrismaPGlite(pg) });
   process.env.AUTH_SECRET =

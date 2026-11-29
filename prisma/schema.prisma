@@ -176,38 +176,43 @@ model Chapter {
 }
 
 model Lesson {
-  id                    String           @id @default(cuid())
-  slug                  String           @unique
+  id                    String            @id @default(cuid())
+  slug                  String            @unique
   title                 String
   position              Int
-  estimatedMinutes      Int              @default(5)
-  freePreview           Boolean          @default(false)
-  status                ContentStatus    @default(DRAFT)
+  estimatedMinutes      Int               @default(5)
+  freePreview           Boolean           @default(false)
+  status                ContentStatus     @default(DRAFT)
   reviewedAt            DateTime?
   reviewerName          String?
-  version               Int              @default(1)
+  version               Int               @default(1)
+  sourceKey             String?           @unique
+  sourceHash            String?
   chapterId             String
-  chapter               Chapter          @relation("Lesson_chapter", fields: [chapterId], references: [id], onDelete: Cascade)
-  blocks                LessonBlock[]    @relation("LessonBlock_lesson")
-  questions             Question[]       @relation("Question_lesson")
-  progress              LessonProgress[] @relation("LessonProgress_lesson")
-  attempt_lesson        Attempt[]        @relation("Attempt_lesson")
-  lessonBookmark_lesson LessonBookmark[] @relation("LessonBookmark_lesson")
+  chapter               Chapter           @relation("Lesson_chapter", fields: [chapterId], references: [id], onDelete: Cascade)
+  blocks                LessonBlock[]     @relation("LessonBlock_lesson")
+  questions             Question[]        @relation("Question_lesson")
+  references            LessonReference[]
+  progress              LessonProgress[]  @relation("LessonProgress_lesson")
+  attempt_lesson        Attempt[]         @relation("Attempt_lesson")
+  lessonBookmark_lesson LessonBookmark[]  @relation("LessonBookmark_lesson")
 
   @@unique([chapterId, position])
   @@index([chapterId])
 }
 
 model LessonBlock {
-  id              String      @id @default(cuid())
+  id              String            @id @default(cuid())
   position        Int
-  kind            String      @default("TEXT")
+  stepPosition    Int?
+  kind            String            @default("TEXT")
   text            String
   mediaUrl        String?
   sourceUrl       String?
   lessonId        String
-  lesson          Lesson      @relation("LessonBlock_lesson", fields: [lessonId], references: [id], onDelete: Cascade)
-  highlight_block Highlight[] @relation("Highlight_block")
+  lesson          Lesson            @relation("LessonBlock_lesson", fields: [lessonId], references: [id], onDelete: Cascade)
+  highlight_block Highlight[]       @relation("Highlight_block")
+  references      LessonReference[]
 
   @@unique([lessonId, position])
   @@index([lessonId])
@@ -216,10 +221,14 @@ model LessonBlock {
 model Question {
   id                        String             @id @default(cuid())
   position                  Int
+  stepPosition              Int?
   kind                      QuestionKind       @default(SINGLE_CHOICE)
   prompt                    String
   explanation               String
   hint                      String?
+  content                   String?
+  explanationContent        String?
+  letterBank                String?
   lessonId                  String
   lesson                    Lesson             @relation("Question_lesson", fields: [lessonId], references: [id], onDelete: Cascade)
   options                   AnswerOption[]     @relation("AnswerOption_question")
@@ -235,6 +244,7 @@ model Question {
 model AnswerOption {
   id                   String          @id @default(cuid())
   text                 String
+  content              String?
   isCorrect            Boolean         @default(false)
   position             Int
   questionId           String
@@ -243,6 +253,25 @@ model AnswerOption {
 
   @@unique([questionId, position])
   @@index([questionId])
+}
+
+model LessonReference {
+  id         String       @id @default(cuid())
+  position   Int
+  sourceId   String?
+  title      String
+  citation   String
+  url        String
+  locator    String       @default("")
+  kind       String       @default("textbook")
+  reviewNote String       @default("")
+  lessonId   String
+  lesson     Lesson       @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  blockId    String?
+  block      LessonBlock? @relation(fields: [blockId], references: [id], onDelete: Cascade)
+
+  @@index([lessonId, position])
+  @@index([blockId])
 }
 
 model Enrollment {
@@ -291,16 +320,16 @@ model Attempt {
 }
 
 model AttemptAnswer {
-  id         String       @id @default(cuid())
-  correct    Boolean
+  id            String       @id @default(cuid())
+  correct       Boolean
   submittedText String?
-  answeredAt DateTime     @default(now())
-  attemptId  String
-  attempt    Attempt      @relation("AttemptAnswer_attempt", fields: [attemptId], references: [id], onDelete: Cascade)
-  questionId String
-  question   Question     @relation("AttemptAnswer_question", fields: [questionId], references: [id], onDelete: Cascade)
-  optionId   String
-  option     AnswerOption @relation("AttemptAnswer_option", fields: [optionId], references: [id], onDelete: Cascade)
+  answeredAt    DateTime     @default(now())
+  attemptId     String
+  attempt       Attempt      @relation("AttemptAnswer_attempt", fields: [attemptId], references: [id], onDelete: Cascade)
+  questionId    String
+  question      Question     @relation("AttemptAnswer_question", fields: [questionId], references: [id], onDelete: Cascade)
+  optionId      String
+  option        AnswerOption @relation("AttemptAnswer_option", fields: [optionId], references: [id], onDelete: Cascade)
 
   @@unique([attemptId, questionId])
   @@index([attemptId])

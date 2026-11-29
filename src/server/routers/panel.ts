@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { router, panelProcedure } from "../trpc";
 import { allMetadata } from "../panel/registry";
+import { curriculumTree, curriculumLesson } from "../panel/curriculum";
 import {
   listRecords,
   saveRecord,
@@ -10,6 +11,10 @@ import {
 } from "../panel/service";
 const target = z.object({ model: z.string().max(60) });
 export const panelRouter = router({
+  curriculum: panelProcedure.query(() => curriculumTree()),
+  curriculumLesson: panelProcedure
+    .input(z.object({ id: z.string().min(1).max(150) }))
+    .query(({ input }) => curriculumLesson(input.id)),
   metadata: panelProcedure.query(() => allMetadata()),
   list: panelProcedure
     .input(

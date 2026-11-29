@@ -1,0 +1,72 @@
+{
+  "sourceCommit": "11fc1b22050566596df582541dde3d09f88937d2",
+  "summary": {
+    "specialties": 14,
+    "chapters": 422,
+    "lessons": 2161,
+    "blocks": 4075,
+    "questions": 14242,
+    "letterQuestions": 722,
+    "references": 6130,
+    "images": 1539
+  },
+  "counts": {
+    "specialties": 14,
+    "courses": 14,
+    "chapters": 422,
+    "lessons": 2161,
+    "blocks": 4075,
+    "questions": 14242,
+    "options": 49500,
+    "references": 6130,
+    "letterQuestions": 722
+  },
+  "converted": 1539,
+  "imported": {
+    "created": 2161,
+    "skipped": 0,
+    "uploadedImages": 1539,
+    "changedSources": [],
+    "archivedCourses": 0,
+    "deletedSpecialties": 0,
+    "additionalSpecialties": 0
+  },
+  "repeat": {
+    "created": 0,
+    "skipped": 2161,
+    "uploadedImages": 0,
+    "changedSources": [],
+    "archivedCourses": 0,
+    "deletedSpecialties": 0,
+    "additionalSpecialties": 0
+  },
+  "uniqueAnswerKeys": true,
+  "elapsedSeconds": 166,
+  "liveDatabaseModified": false,
+  "liveStorageModified": false,
+  "applicationBaseCommit": "512d762c7545a73a455556f9704b433a29d12ad7",
+  "unitAndIntegrationTests": {
+    "files": 29,
+    "passed": 106
+  },
+  "typecheck": "passed",
+  "productionBuild": "passed_Next_16.4.6_Turbopack_with_placeholder_database_url_and_import_seed_sources_removed",
+  "storageTransport": "mocked_public_urls; all real source images decoded and re-encoded",
+  "previousApplicationBaseCommit": "8bde26355f0f194ea189a0678a75463609c82e76",
+  "databaseOnlyChecks": {
+    "dryRunSummaryMatchesSource": true,
+    "sourceBoundaryAndDeploymentGuard": "passed",
+    "sourceDirectoryRemovedBeforeDatabaseAndApiChecks": true,
+    "panelEditsVisibleWithoutSourceDirectory": true,
+    "publicPreviewUsesDatabase": true,
+    "publicPreviewLimitedToFirstOptedInPublishedLessonPerCourse": true,
+    "publicPreviewWritesAttemptsProgressRewards": false,
+    "deploymentSourceFiles": 225,
+    "deploymentContainsRawLessonFiles": false,
+    "deploymentContainsImportSeedSources": false,
+    "serverTraceFilesChecked": 31,
+    "curriculumSourceTraceEntries": 0,
+    "compiledLegacyExamplePayloadMatches": 0,
+    "openingAndHeaderAssetsUnchangedFromBase": true
+  }
+}

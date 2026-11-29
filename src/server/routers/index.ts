@@ -1,4 +1,5 @@
 import { panelRouter } from "./panel";
+import { previewRouter } from "./preview";
 import { router } from "../trpc";
 import { learningRouter } from "./learning";
 import { profileRouter } from "./profile";
@@ -8,6 +9,7 @@ import { supportRouter } from "./support";
 import { shopRouter } from "./shop";
 import { adminRouter } from "./admin";
 export const appRouter = router({
+  preview: previewRouter,
   panel: panelRouter,
   learning: learningRouter,
   profile: profileRouter,

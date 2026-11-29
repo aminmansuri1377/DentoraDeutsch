@@ -8,11 +8,15 @@ import { Progress } from "@/components/ui/progress";
 import { ErrorNotice } from "@/components/ui/feedback";
 import { LetterAnswer } from "./letter-answer";
 import { StudyCard } from "./study-card";
+import { lessonSequence } from "../content-tree";
+import { RichContent } from "./rich-content";
+import { LessonReferences, type ReferenceView } from "./lesson-references";
 type AnswerFeedback = {
   submittedText?: string | null;
   optionId: string;
   correct: boolean;
   explanation: string;
+  explanationContent?: string | null;
 };
 export type LessonSession = {
   id: string;
@@ -23,6 +27,7 @@ export type LessonContent = {
   title: string;
   blocks: {
     id: string;
+    stepPosition?: number | null;
     text: string;
     kind?: string;
     mediaUrl?: string | null;
@@ -30,12 +35,15 @@ export type LessonContent = {
   }[];
   questions: {
     id: string;
+    stepPosition?: number | null;
     prompt: string;
+    content?: string | null;
     kind?: string;
     letters?: string[];
     hint?: string | null;
-    options: { id: string; text: string }[];
+    options: { id: string; text: string; content?: string | null }[];
   }[];
+  references?: ReferenceView[];
 };
 export function LessonPlayer({
   lesson,
@@ -59,6 +67,7 @@ export function LessonPlayer({
     optionId?: string;
     correct: boolean;
     explanation: string;
+    explanationContent?: string | null;
     submittedText?: string | null;
   }>;
   onFinish: (id: string) => Promise<{ score: number; xp: number }>;
@@ -83,12 +92,18 @@ export function LessonPlayer({
     [error, setError] = useState<string>(),
     [savedOverride, setSavedOverride] = useState<boolean | undefined>();
   const saved = savedOverride ?? bookmarked;
-  const block = lesson.blocks[step],
-    question = lesson.questions[step - lesson.blocks.length];
+  const sequence = lessonSequence(lesson.blocks, lesson.questions);
+  const current = sequence[step];
+  const block = current?.type === "block" ? current.item : undefined;
+  const question = current?.type === "question" ? current.item : undefined;
   const feedback = question ? answers[question.id] : undefined;
   const chosen = feedback?.optionId ?? selected;
   const acting = useRef(false);
-  const total = lesson.blocks.length + lesson.questions.length;
+  const total = sequence.length;
+  if (!total)
+    return (
+      <ErrorNotice message="Diese Lektion enthält noch keine Lernschritte." />
+    );
   async function ensureAttempt() {
     if (attempt) return attempt;
     const session = await onStart();
@@ -139,6 +154,7 @@ export function LessonPlayer({
         <p>
           {result.score}% richtig · +{result.xp} XP
         </p>
+        <LessonReferences references={lesson.references ?? []} />
         <Link className="button primary" href={demo ? "/demo" : "/lernen"}>
           Zurück zum Lernpfad
         </Link>
@@ -153,7 +169,9 @@ export function LessonPlayer({
         <h1>{lesson.title}</h1>
         <Button
           variant="ghost"
-          aria-label={saved ? "Lektion aus Sammlung entfernen" : "Lektion speichern"}
+          aria-label={
+            saved ? "Lektion aus Sammlung entfernen" : "Lektion speichern"
+          }
           aria-pressed={saved}
           disabled={busy || bookmarkLoading}
           onClick={() =>
@@ -180,7 +198,13 @@ export function LessonPlayer({
               kind={block.kind}
               mediaUrl={block.mediaUrl}
             />
-            {block.sourceUrl && (
+            <LessonReferences
+              references={(lesson.references ?? []).filter(
+                (reference) =>
+                  !reference.blockId || reference.blockId === block.id,
+              )}
+            />
+            {block.sourceUrl && !lesson.references?.length && (
               <a
                 className="text-link"
                 href={block.sourceUrl}
@@ -194,7 +218,14 @@ export function LessonPlayer({
         ) : question ? (
           <>
             <span className="eyebrow">DEIN WISSENSCHECK</span>
-            <h2>{question.prompt}</h2>
+            {question.content ? (
+              <RichContent
+                value={question.content}
+                fallback={question.prompt}
+              />
+            ) : (
+              <h2>{question.prompt}</h2>
+            )}
             {question.kind === "LETTER_ORDER" ? (
               <LetterAnswer
                 key={question.id}
@@ -218,7 +249,7 @@ export function LessonPlayer({
                     <span aria-hidden="true">
                       {String.fromCharCode(65 + i)}
                     </span>
-                    {o.text}
+                    <RichContent value={o.content} fallback={o.text} />
                   </button>
                 ))}
               </div>
@@ -240,7 +271,10 @@ export function LessonPlayer({
                 <strong>
                   {feedback.correct ? "Richtig!" : "Noch nicht ganz."}
                 </strong>
-                <p>{feedback.explanation}</p>
+                <RichContent
+                  value={feedback.explanationContent}
+                  fallback={feedback.explanation}
+                />
               </div>
             )}
           </>

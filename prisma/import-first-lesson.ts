@@ -2,6 +2,12 @@ import type { SeedOperation } from "./seed-runner";
 import { pulpLesson } from "./content/dentigo-744";
 /** Isolated content namespace: never overwrites existing lessons, answers or progress. */
 export async function importFirstLesson(run: SeedOperation) {
+  if (
+    await run((db) =>
+      db.course.count({ where: { slug: { startsWith: "german-" } } }),
+    )
+  )
+    return;
   const specialty = await run((db) =>
     db.specialty.upsert({
       where: { slug: "dentigo-endodontologie" },

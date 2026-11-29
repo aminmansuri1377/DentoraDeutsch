@@ -13,6 +13,15 @@ function contentSecurityPolicy(frameAncestors: "'none'" | "'self'") {
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ["@electric-sql/pglite", "pglite-prisma-adapter"],
+  outputFileTracingExcludes: {
+    "/*": [
+      "./prisma/**/*.ts",
+      "./tests/**/*",
+      "./public/lessons/**/*",
+      "./dentora-data*/**/*",
+      "./deutsch traslate/**/*",
+    ],
+  },
   async headers() {
     return [
       {

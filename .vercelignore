@@ -1,0 +1,14 @@
+# Curriculum is imported once from the administrator's computer.
+**/dentora-data*/**
+**/deutsch traslate/**
+**/output-*/**
+**/lesson.json
+**/lesson.html
+.import-reports/
+.local-database/
+# Local import/seed tools and their old example payloads are not runtime inputs.
+prisma/**/*.ts
+public/lessons/
+tests/
+**/*.patch
+**/*.zip

@@ -25,6 +25,43 @@ const lesson = {
     },
   ],
 };
+it("follows interleaved source steps and displays the current page's literature", async () => {
+  const mixed = {
+    ...lesson,
+    blocks: [{ ...lesson.blocks[0], stepPosition: 2 }],
+    questions: [{ ...lesson.questions[0], stepPosition: 1 }],
+    references: [
+      {
+        id: "ref",
+        blockId: "b",
+        title: "Fachbuch",
+        citation: "Autor. Fachbuch",
+        url: "https://publisher.example/book",
+        locator: "Kapitel 2",
+        reviewNote: "Themenbezogene Literatur",
+      },
+    ],
+  };
+  render(
+    <LessonPlayer
+      lesson={mixed}
+      onStart={async () => "attempt"}
+      onAnswer={async () => ({ correct: true, explanation: "Gut" })}
+      onFinish={async () => ({ score: 100, xp: 25 })}
+      onBookmark={async () => {}}
+    />,
+  );
+  expect(screen.getByRole("button", { name: "Antwort A" })).toBeTruthy();
+  expect(screen.queryByText("Lies den Text.")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Antwort A" }));
+  fireEvent.click(screen.getByRole("button", { name: "Antwort prüfen" }));
+  await screen.findByText("Gut");
+  fireEvent.click(screen.getByRole("button", { name: "Weiter" }));
+  await screen.findByText("Lies den Text.");
+  expect(
+    screen.getByRole("link", { name: /Autor. Fachbuch/ }).getAttribute("href"),
+  ).toBe("https://publisher.example/book");
+});
 it("reads, answers and completes using server feedback", async () => {
   const answer = vi.fn(async () => ({
     correct: true,

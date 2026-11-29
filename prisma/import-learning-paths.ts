@@ -3,6 +3,12 @@ import { referencePaths } from "./content/learning-paths";
 import { importFirstLesson } from "./import-first-lesson";
 /** Safe to resume: never changes published lessons, editorial content or user progress. */
 export async function importLearningPaths(run: SeedOperation) {
+  if (
+    await run((db) =>
+      db.course.count({ where: { slug: { startsWith: "german-" } } }),
+    )
+  )
+    return;
   await importFirstLesson(run);
   for (const [index, path] of referencePaths.entries()) {
     const slug =
