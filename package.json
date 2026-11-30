@@ -20,6 +20,8 @@
     "deploy:check": "node scripts/check-deploy-content.mjs",
     "db:import:german": "node --import tsx prisma/import-german-curriculum.ts",
     "db:verify:german": "node --import tsx prisma/verify-german-curriculum.ts",
+    "db:prepare:german-media": "node --import tsx prisma/prepare-german-media.ts",
+    "db:import:preuploaded": "node --import tsx prisma/import-german-preuploaded.ts",
     "storage:setup:courses": "node --import tsx scripts/setup-course-storage.ts"
   },
   "dependencies": {

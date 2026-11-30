@@ -1,0 +1,122 @@
+name: Import German curriculum
+
+# This is an administrator-started, one-off job, never a deploy/build hook.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dentora-german-curriculum-import
+  cancel-in-progress: false
+
+jobs:
+  import:
+    if: github.repository == 'aminmansuri1377/DentoraDeutsch' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      DATABASE_SSL_CA_FILE: certs/supabase-ca.crt
+      SUPABASE_COURSE_BUCKET: coursepics
+    steps:
+      - name: Check out app code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Check required settings
+        env:
+          DATABASE_URL: ${{ secrets.DENTORA_IMPORT_DATABASE_URL }}
+          SUPABASE_URL: ${{ secrets.DENTORA_IMPORT_SUPABASE_URL }}
+        run: |
+          node --input-type=module <<'NODE'
+          const required = ['DATABASE_URL', 'SUPABASE_URL'];
+          const missing = required.filter(name => !process.env[name]?.trim());
+          if (missing.length) {
+            console.error(`CLOUD_IMPORT_CONFIG_MISSING: ${missing.join(', ')}`);
+            process.exit(1);
+          }
+          for (const name of required) {
+            try {
+              const url = new URL(process.env[name]);
+              const valid = name === 'DATABASE_URL'
+                ? ['postgres:', 'postgresql:'].includes(url.protocol)
+                : url.protocol === 'https:' && !url.username && !url.password;
+              if (!valid) throw new Error();
+            } catch {
+              console.error(`CLOUD_IMPORT_CONFIG_INVALID: ${name}`);
+              process.exit(1);
+            }
+          }
+          console.log('CLOUD_IMPORT_CONFIG_OK');
+          NODE
+
+      - name: Fetch data into the temporary directory
+        run: |
+          export DENTORA_CLOUD_SOURCE="$RUNNER_TEMP/dentora-german-source"
+          git clone --depth 1 --single-branch --branch main https://github.com/aminmansuri1377/dentora-data.git "$DENTORA_CLOUD_SOURCE"
+          git -C "$DENTORA_CLOUD_SOURCE" log -1 --format=%H
+          node --input-type=module <<'NODE'
+          import { access, realpath, appendFile } from 'node:fs/promises';
+          import { isAbsolute, relative, resolve } from 'node:path';
+          const app = await realpath(process.cwd());
+          const source = await realpath(process.env.DENTORA_CLOUD_SOURCE);
+          const path = relative(app, source);
+          if (!path || (!isAbsolute(path) && path !== '..' && !path.startsWith('../'))) {
+            console.error('CLOUD_DATA_MUST_BE_EXTERNAL');
+            process.exit(1);
+          }
+          try {
+            await access(resolve(source, 'image-manifest.json'));
+          } catch {
+            console.error('CLOUD_MANIFEST_MISSING: Upload your existing image-manifest.json to the root of dentora-data on branch main.');
+            process.exit(1);
+          }
+          await appendFile(process.env.GITHUB_ENV, `DENTORA_CLOUD_SOURCE=${source}\n`);
+          console.log('CLOUD_SOURCE_OK: data and image manifest are outside the app.');
+          NODE
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Generate database client
+        run: npm run db:generate
+
+      - name: Check deployment content boundary
+        run: npm run deploy:check
+
+      - name: Verify existing Storage files before importing
+        env:
+          DATABASE_URL: ${{ secrets.DENTORA_IMPORT_DATABASE_URL }}
+          SUPABASE_URL: ${{ secrets.DENTORA_IMPORT_SUPABASE_URL }}
+        run: npm run db:import:preuploaded -- --source "$DENTORA_CLOUD_SOURCE" --manifest "$DENTORA_CLOUD_SOURCE/image-manifest.json"
+
+      - name: Import and publish remaining lessons
+        env:
+          DATABASE_URL: ${{ secrets.DENTORA_IMPORT_DATABASE_URL }}
+          SUPABASE_URL: ${{ secrets.DENTORA_IMPORT_SUPABASE_URL }}
+        run: npm run db:import:preuploaded -- --source "$DENTORA_CLOUD_SOURCE" --manifest "$DENTORA_CLOUD_SOURCE/image-manifest.json" --apply --publish
+
+      - name: Verify all 2161 lessons
+        env:
+          DATABASE_URL: ${{ secrets.DENTORA_IMPORT_DATABASE_URL }}
+          SUPABASE_URL: ${{ secrets.DENTORA_IMPORT_SUPABASE_URL }}
+        run: npm run db:verify:german -- --expected-lessons 2161
+
+      - name: Write completion summary
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<'SUMMARY'
+          ## German curriculum imported and verified
+
+          - All 2161 lessons passed the database verification.
+          - Existing lessons, admin edits and learner history were preserved.
+          - Lesson images use the existing public Storage objects; no images were uploaded.
+          - Source files stayed in the runner's temporary directory, outside the app.
+          SUMMARY

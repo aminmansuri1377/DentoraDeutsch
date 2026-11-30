@@ -12,3 +12,5 @@ public/lessons/
 tests/
 **/*.patch
 **/*.zip
+# Repository automation is not part of the app deployment.
+.github/

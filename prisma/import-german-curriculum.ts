@@ -10,10 +10,14 @@ import {
   ensureCourseBucket,
   prepareCourseImage,
   uploadCourseImage,
+  courseStorageSettings,
+  type CourseStorageOptions,
 } from "../src/server/media/course-storage";
-import { planGermanImport } from "./german/plan";
+import { planGermanImport, type PlannedAsset } from "./german/plan";
 import { importGermanPlan } from "./german/importer";
 import { externalCurriculumSource } from "./german/source-path";
+import { curlStorageRequest } from "./german/upload-transport";
+import { cachedCourseUploader } from "./german/upload-cache";
 
 const { values } = parseArgs({
   options: {
@@ -21,6 +25,11 @@ const { values } = parseArgs({
     apply: { type: "boolean", default: false },
     publish: { type: "boolean", default: false },
     "keep-legacy": { type: "boolean", default: false },
+    "upload-concurrency": { type: "string", default: "1" },
+    "upload-timeout-ms": { type: "string", default: "60000" },
+    "upload-attempts": { type: "string", default: "5" },
+    "upload-transport": { type: "string" },
+    "no-image-cache": { type: "boolean", default: false },
     report: {
       type: "string",
       default: ".import-reports/german-curriculum.json",
@@ -42,26 +51,66 @@ try {
   console.log("GERMAN_PLAN", JSON.stringify(plan.summary));
   let result: unknown;
   if (values.apply) {
-    await ensureCourseBucket();
+    const concurrency = Number(values["upload-concurrency"]);
+    const timeoutMs = Number(values["upload-timeout-ms"]);
+    const attempts = Number(values["upload-attempts"]);
+    const transport =
+      values["upload-transport"] ??
+      (process.platform === "win32" ? "curl" : "fetch");
+    if (
+      !Number.isInteger(concurrency) ||
+      concurrency < 1 ||
+      concurrency > 4 ||
+      !Number.isInteger(timeoutMs) ||
+      timeoutMs < 1000 ||
+      timeoutMs > 180000 ||
+      !Number.isInteger(attempts) ||
+      attempts < 1 ||
+      attempts > 8 ||
+      !["fetch", "curl"].includes(transport)
+    )
+      throw new Error(
+        "Ungültige Upload-Optionen: parallel 1–4, Zeitlimit 1000–180000 ms, Versuche 1–8, Transport fetch oder curl.",
+      );
+    const uploadOptions: CourseStorageOptions = {
+      timeoutMs,
+      attempts,
+      onRetry: console.log,
+      ...(transport === "curl"
+        ? { request: curlStorageRequest(timeoutMs) }
+        : {}),
+    };
+    console.log(
+      `COURSE_UPLOAD_CONFIG: Transport=${transport}; parallel=${concurrency}; Zeitlimit=${timeoutMs}ms; Versuche=${attempts}.`,
+    );
+    await ensureCourseBucket(uploadOptions);
     db = new PrismaClient({
       adapter: new PrismaPg({ ...databaseConfig(), max: 2 }),
     });
-    result = await importGermanPlan(
-      db,
-      plan,
-      async (asset) =>
-        uploadCourseImage(
-          await prepareCourseImage(
-            asset.file ? await readFile(asset.file) : Buffer.from(asset.svg!),
-            !!asset.svg,
-          ),
+    const transfer = async (asset: PlannedAsset) =>
+      uploadCourseImage(
+        await prepareCourseImage(
+          asset.file ? await readFile(asset.file) : Buffer.from(asset.svg!),
+          !!asset.svg,
         ),
-      {
-        publish: values.publish,
-        cleanup: !values["keep-legacy"],
-        log: console.log,
-      },
-    );
+        uploadOptions,
+      );
+    const cache = values["no-image-cache"]
+      ? undefined
+      : await cachedCourseUploader(
+          dirname(resolve(values.report!)),
+          courseStorageSettings(),
+          transfer,
+          console.log,
+        );
+    result = await importGermanPlan(db, plan, cache?.upload ?? transfer, {
+      publish: values.publish,
+      cleanup: !values["keep-legacy"],
+      log: console.log,
+      uploadConcurrency: concurrency,
+    });
+    if (cache)
+      console.log("COURSE_IMAGE_CACHE_RESULT", JSON.stringify(cache.stats));
     console.log("GERMAN_IMPORT_OK", JSON.stringify(result));
   } else
     console.log(
