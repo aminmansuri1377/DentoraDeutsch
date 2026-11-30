@@ -1,12 +1,12 @@
 .carousel {
-  padding: 24px 0 22px;
+  padding: 24px 0 0;
 }
 .row {
   display: grid;
   grid-template-columns: 38px minmax(0, 1fr) 38px;
   align-items: center;
   gap: 8px;
-  margin-bottom: 15px;
+  margin-bottom: 3px;
 }
 .row button {
   border: 0;
@@ -53,13 +53,6 @@
   border-radius: 6px;
   font-size: 12px;
   padding: 2px 6px;
-}
-.caption {
-  display: block;
-  text-align: center;
-  color: #a296b1;
-  font-size: 12px;
-  margin-top: 8px;
 }
 .select {
   display: flex;

@@ -33,7 +33,7 @@ export function LearningPath({
           <ol className={styles.steps}>
             {chapter.lessons.map((lesson, index) => {
               const state = progress.state(lesson);
-              const label = `${lesson.title} – ${state === "done" ? "Wiederholen" : state === "current" ? "Starten" : lesson.available === false ? "In Vorbereitung" : "Gesperrt"}`;
+              const label = `${lesson.title} – ${state === "done" ? "Wiederholen" : state !== "locked" ? "Starten" : lesson.available === false ? "In Vorbereitung" : "Gesperrt"}`;
               const content = (
                 <>
                   <span className={styles.disc}>

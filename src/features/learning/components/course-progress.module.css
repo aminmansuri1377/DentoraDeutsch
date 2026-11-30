@@ -1,0 +1,17 @@
+.stickyProgress {
+  position: sticky;
+  top: var(--learner-header-height, 72px);
+  z-index: 29;
+  padding: 12px 0 14px;
+  margin: 0 0 8px;
+  background: #fbfafdf5;
+  box-shadow: 0 8px 14px -12px #55317c45;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.caption {
+  margin: 8px 0 0;
+  text-align: center;
+  color: #a296b1;
+  font-size: 12px;
+}

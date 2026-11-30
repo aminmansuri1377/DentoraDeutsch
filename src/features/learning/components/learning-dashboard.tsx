@@ -4,6 +4,7 @@ import { BookOpen, Layers, Route, ArrowRight } from "lucide-react";
 import { LearningPath } from "./learning-path";
 import { LearningScrollControls } from "./learning-scroll-controls";
 import { CategoryCarousel } from "./category-carousel";
+import { CourseProgress } from "./course-progress";
 import { pathState, type CourseView } from "../path-state";
 import styles from "./learning-dashboard.module.css";
 export type { CourseView } from "../path-state";
@@ -109,8 +110,12 @@ export function LearningDashboard({
               courses={courses}
               selected={selected}
               onSelect={select}
+              total={progress.total}
+            />
+            <CourseProgress
               completed={progress.completed}
               total={progress.total}
+              title={course.specialtyTitle ?? course.title}
             />
             <LearningPath
               key={course.id}

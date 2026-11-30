@@ -9,5 +9,11 @@ export default defineConfig({
       ),
     },
   },
-  test: { testTimeout: 30000, hookTimeout: 30000 },
+  test: {
+    testTimeout: 30000,
+    hookTimeout: 30000,
+    // Existing regression cases exercise normal access rules; review mode has
+    // explicit opt-in/default-on coverage in its own tests.
+    env: { LEARNING_REVIEW_MODE: "false" },
+  },
 });

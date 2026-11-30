@@ -2,6 +2,7 @@ import { TRPCError } from "@trpc/server";
 import { setTimeout as delay } from "node:timers/promises";
 import { atomic } from "../transaction";
 import { requireLesson } from "./access";
+import { learningReviewEnabled } from "./learning-review";
 import {
   lessonSequence,
   normalizeLetterAnswer,
@@ -13,10 +14,12 @@ import {
   RULES,
   scoreAnswers,
 } from "@/features/gamification/rules";
-// Explicit server-side switch for test deployments, including Vercel.
-// Unset or false preserves production quotas; it never grants course access.
+// Review mode removes quotas as well as the access/sequence gates. The original
+// quota-only switch remains supported independently after the review period.
 function learningLimitsDisabled() {
-  return process.env.DISABLE_LEARNING_LIMITS === "true";
+  return (
+    learningReviewEnabled() || process.env.DISABLE_LEARNING_LIMITS === "true"
+  );
 }
 export async function startLesson(userId: string, lessonId: string) {
   return atomic(async (tx) => {

@@ -10,6 +10,7 @@ export type CourseView = {
   title: string;
   description: string;
   access: string;
+  reviewMode?: boolean;
   specialtyId?: string;
   specialtyTitle?: string;
   chapters: {
@@ -21,15 +22,19 @@ export type CourseView = {
 };
 export function pathState(course: CourseView) {
   const lessons = course.chapters.flatMap((chapter) => chapter.lessons);
-  const next = lessons.find((lesson) => !lesson.done);
+  const next = lessons.find(
+    (lesson) =>
+      !lesson.done && (!course.reviewMode || lesson.available !== false),
+  );
   return {
     completed: lessons.filter((lesson) => lesson.done).length,
     total: lessons.length,
     currentId: next?.available === false ? undefined : next?.id,
-    state(lesson: PathLesson): "done" | "current" | "locked" {
+    state(lesson: PathLesson): "done" | "current" | "available" | "locked" {
       if (lesson.available === false) return "locked";
       if (lesson.done) return "done";
-      return lesson.id === next?.id ? "current" : "locked";
+      if (lesson.id === next?.id) return "current";
+      return course.reviewMode ? "available" : "locked";
     },
   };
 }

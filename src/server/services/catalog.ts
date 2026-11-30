@@ -1,5 +1,6 @@
 import "server-only";
 import type { Prisma } from "@prisma/client";
+import { learningReviewEnabled } from "./learning-review";
 
 /**
  * Keep published content and personal progress in separate reads. A large
@@ -62,6 +63,7 @@ export async function getLearningCatalog(
   );
   const result = courses.map((course) => ({
     ...course,
+    reviewMode: learningReviewEnabled(),
     chapters: course.chapters.map((chapter) => ({
       ...chapter,
       lessons: chapter.lessons.map((lesson) => {

@@ -1,7 +1,7 @@
 /* Stick beneath the 72px learner header without changing progress calculations. */
 .stickyProgress {
   position: sticky;
-  top: 72px;
+  top: var(--learner-header-height, 72px);
   z-index: 29;
   padding: 12px 12px 9px;
   margin: 12px -2px 14px;

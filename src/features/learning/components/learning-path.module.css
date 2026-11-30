@@ -171,6 +171,11 @@
   box-shadow: 0 5px 0 #a7a0b6;
   color: #fff;
 }
+.available .disc {
+  background: linear-gradient(145deg, #b38beb, #8451d1);
+  border-color: #eee4fc;
+  box-shadow: 0 5px 0 #7143b5;
+}
 .locked .pill {
   background: #f1eff5;
   color: #aaa2b7;

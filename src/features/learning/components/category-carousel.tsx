@@ -1,18 +1,15 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Progress } from "@/components/ui/progress";
 import type { CourseView } from "../path-state";
 import styles from "./category-carousel.module.css";
 export function CategoryCarousel({
   courses,
   selected,
   onSelect,
-  completed,
   total,
 }: {
   courses: CourseView[];
   selected: number;
   onSelect: (index: number) => void;
-  completed: number;
   total: number;
 }) {
   const course = courses[selected];
@@ -34,7 +31,7 @@ export function CategoryCarousel({
           <p>
             {course.chapters.length} Abschnitte · {total} Lektionen
           </p>
-          {course.access !== "FREE" && (
+          {!course.reviewMode && course.access !== "FREE" && (
             <span className={styles.access}>
               {course.access === "PRO" ? "Pro" : "Kurszugang"}
             </span>
@@ -48,13 +45,6 @@ export function CategoryCarousel({
           <ChevronRight size={21} />
         </button>
       </div>
-      <Progress
-        label="Fortschritt im Fachgebiet"
-        value={total ? (completed / total) * 100 : 0}
-      />
-      <span className={styles.caption}>
-        {completed} von {total} Lektionen abgeschlossen
-      </span>
       {/* <label className={styles.select}>
         Direkt auswählen
         <select

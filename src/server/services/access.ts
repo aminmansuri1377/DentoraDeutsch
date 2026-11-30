@@ -1,5 +1,6 @@
 import { TRPCError } from "@trpc/server";
 import type { Prisma } from "@prisma/client";
+import { learningReviewEnabled } from "./learning-review";
 export async function accessFor(
   tx: Prisma.TransactionClient,
   userId: string,
@@ -38,6 +39,7 @@ export async function requireLesson(
       message: "Lektion nicht verfügbar.",
     });
   const access = await accessFor(tx, userId, lesson.chapter.courseId);
+  if (learningReviewEnabled()) return { lesson, ...access };
   if (
     !lesson.freePreview &&
     ((lesson.chapter.course.access === "PRO" && !access.pro) ||

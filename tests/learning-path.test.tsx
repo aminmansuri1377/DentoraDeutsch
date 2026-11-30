@@ -111,3 +111,88 @@ it("never offers an unfinished content draft as playable", () => {
     ).disabled,
   ).toBe(true);
 });
+
+it("opens later published lessons for review while keeping a single current step and real completion counts", () => {
+  const review = structuredClone(course);
+  review.reviewMode = true;
+  review.chapters[0].lessons[0].done = true;
+  const { rerender } = render(<LearningDashboard courses={[review]} />);
+  expect(
+    screen
+      .getByRole("link", { name: "Zweite Lektion – Starten" })
+      .getAttribute("aria-current"),
+  ).toBe("step");
+  expect(
+    screen
+      .getByRole("link", { name: "Dritte Lektion – Starten" })
+      .getAttribute("href"),
+  ).toBe("/lektion/c");
+  expect(screen.getAllByText("Hier geht’s weiter!")).toHaveLength(1);
+  expect(screen.getByText("1 von 3 Lektionen abgeschlossen")).toBeTruthy();
+  expect(
+    Number(
+      screen
+        .getByRole("progressbar", { name: "Fortschritt im Fachgebiet" })
+        .getAttribute("aria-valuenow"),
+    ),
+  ).toBeCloseTo(100 / 3);
+  review.reviewMode = false;
+  rerender(<LearningDashboard courses={[review]} />);
+  expect(
+    (
+      screen.getByRole("button", {
+        name: "Dritte Lektion – Gesperrt",
+      }) as HTMLButtonElement
+    ).disabled,
+  ).toBe(true);
+});
+
+it("skips unavailable drafts when choosing the review step without making drafts playable", () => {
+  const review = structuredClone(course);
+  review.reviewMode = true;
+  review.chapters[0].lessons[0].available = false;
+  render(<LearningDashboard courses={[review]} />);
+  expect(
+    (
+      screen.getByRole("button", {
+        name: "Erste Lektion – In Vorbereitung",
+      }) as HTMLButtonElement
+    ).disabled,
+  ).toBe(true);
+  expect(
+    screen
+      .getByRole("link", { name: "Zweite Lektion – Starten" })
+      .getAttribute("aria-current"),
+  ).toBe("step");
+  expect(
+    screen.getByRole("link", { name: "Dritte Lektion – Starten" }),
+  ).toBeTruthy();
+});
+
+it("updates the course progress region when switching courses", () => {
+  const first = structuredClone(course);
+  first.chapters[0].lessons[0].done = true;
+  const second = {
+    ...course,
+    id: "second",
+    title: "Parodontologie",
+    chapters: [course.chapters[1]],
+  };
+  render(<LearningDashboard courses={[first, second]} />);
+  expect(
+    screen.getByRole("region", { name: "Lernfortschritt: Endodontologie" }),
+  ).toBeTruthy();
+  expect(screen.getByText("1 von 3 Lektionen abgeschlossen")).toBeTruthy();
+  fireEvent.click(
+    screen.getByRole("button", { name: "Nächstes Fachgebiet: Parodontologie" }),
+  );
+  expect(
+    screen.getByRole("region", { name: "Lernfortschritt: Parodontologie" }),
+  ).toBeTruthy();
+  expect(screen.getByText("0 von 1 Lektionen abgeschlossen")).toBeTruthy();
+  expect(
+    screen
+      .getByRole("progressbar", { name: "Fortschritt im Fachgebiet" })
+      .getAttribute("aria-valuenow"),
+  ).toBe("0");
+});

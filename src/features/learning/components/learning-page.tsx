@@ -53,6 +53,7 @@ export function LearningPage() {
           : c.specialty.title,
         description: c.description,
         access: c.access,
+        reviewMode: c.reviewMode,
         chapters: c.chapters.map((ch) => ({
           id: ch.id,
           title: ch.title,
