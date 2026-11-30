@@ -11,6 +11,7 @@ import { StudyCard } from "./study-card";
 import { lessonSequence } from "../content-tree";
 import { RichContent } from "./rich-content";
 import { LessonReferences, type ReferenceView } from "./lesson-references";
+import styles from "./lesson-player.module.css";
 type AnswerFeedback = {
   submittedText?: string | null;
   optionId: string;
@@ -185,10 +186,12 @@ export function LessonPlayer({
           <Bookmark fill={saved ? "currentColor" : "none"} />
         </Button>
       </div>
-      <Progress value={(step / total) * 100} label="Lektionsfortschritt" />
-      <p className="muted small">
-        Schritt {step + 1} von {total}
-      </p>
+      <div className={styles.stickyProgress}>
+        <Progress value={(step / total) * 100} label="Lektionsfortschritt" />
+        <p className={`muted small ${styles.stepLabel}`}>
+          Schritt {step + 1} von {total}
+        </p>
+      </div>
       <Card>
         {block ? (
           <>

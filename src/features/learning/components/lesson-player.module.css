@@ -1,0 +1,20 @@
+/* Stick beneath the 72px learner header without changing progress calculations. */
+.stickyProgress {
+  position: sticky;
+  top: 72px;
+  z-index: 29;
+  padding: 12px 12px 9px;
+  margin: 12px -2px 14px;
+  border: 1px solid #e9dbf5;
+  border-radius: 14px;
+  background: #fbfafdF2;
+  box-shadow: 0 5px 20px #55317c14;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.stickyProgress .stepLabel {
+  margin: 8px 0 0;
+  text-align: end;
+  color: #836f9b;
+  font-weight: 700;
+}

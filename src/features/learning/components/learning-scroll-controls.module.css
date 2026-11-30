@@ -1,0 +1,64 @@
+/* The browser scrolls the page, so this rail mirrors and controls that scroll. */
+.rail {
+  position: fixed;
+  top: clamp(105px, 19vh, 175px);
+  bottom: clamp(158px, 21vh, 225px);
+  right: max(3px, calc((100vw - 480px) / 2 + 6px));
+  z-index: 29;
+  width: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 30px;
+  cursor: ns-resize;
+  touch-action: none;
+  user-select: none;
+}
+.track {
+  position: relative;
+  display: block;
+  width: 7px;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(#efe5fd, #ded0f7);
+  box-shadow: inset 0 0 0 1px #cdb5ed;
+}
+.thumb {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 19px;
+  border: 2px solid #fff;
+  border-radius: 99px;
+  background: linear-gradient(160deg, #b888ee 0%, #7844c9 75%);
+  box-shadow: 0 3px 10px #6d35a54d;
+  pointer-events: none;
+}
+.rail:focus-visible {
+  outline: 3px solid #a678d8;
+  outline-offset: 2px;
+}
+.backToTop {
+  position: fixed;
+  right: max(16px, calc((100vw - 480px) / 2 + 18px));
+  bottom: calc(91px + env(safe-area-inset-bottom));
+  z-index: 35;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 13px;
+  border: 1px solid #caaeea;
+  border-radius: 999px;
+  color: #fff;
+  background: linear-gradient(125deg, #9e6fe0, #6c3cb9);
+  box-shadow: 0 6px 20px #5932933d;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.backToTop:hover { background: linear-gradient(125deg, #8f5ed3, #5f2fa9); }
+.backToTop:focus-visible { outline: 3px solid #bc92eb; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .backToTop { scroll-behavior: auto; }
+}

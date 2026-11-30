@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { BookOpen, Layers, Route, ArrowRight } from "lucide-react";
 import { LearningPath } from "./learning-path";
+import { LearningScrollControls } from "./learning-scroll-controls";
 import { CategoryCarousel } from "./category-carousel";
 import { pathState, type CourseView } from "../path-state";
 import styles from "./learning-dashboard.module.css";
@@ -124,6 +125,10 @@ export function LearningDashboard({
           </p>
         )}
       </div>
+      <LearningScrollControls
+        showRail={tab === "path" && Boolean(course)}
+        courseId={course?.id}
+      />
     </div>
   );
 }
