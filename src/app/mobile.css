@@ -550,3 +550,43 @@ body {
   font-size: 13px;
   font-weight: 700;
 }
+
+/* Goals and league share one bottom-navigation item; the leaderboard is its tab. */
+.goal-tabs {
+  position: sticky;
+  top: var(--learner-header-height);
+  z-index: 25;
+  margin: -26px -20px 18px;
+  padding: 14px 20px 12px;
+  background: #fbfafd;
+}
+.goal-tabs-segment {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid #ece3f6;
+  border-radius: 15px;
+  background: #f2ecfa;
+}
+.goal-tabs-segment button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: #8b7d96;
+  font-size: 13px;
+  font-weight: 650;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.goal-tabs-segment button[aria-selected="true"] {
+  background: #fff;
+  color: var(--purple);
+  box-shadow: 0 2px 8px #6a3fb314;
+}
+.goal-tabs-segment button:focus-visible {
+  outline: 3px solid #ab87e8;
+  outline-offset: 2px;
+}

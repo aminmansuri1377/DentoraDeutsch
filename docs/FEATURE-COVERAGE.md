@@ -11,6 +11,7 @@ Implemented in this revision:
 - Four saved-content tabs: lessons, questions, highlights, review. Added question-save and question-report controls, text highlighting and link sharing.
 - Automatic lesson-version bump on panel content changes and structural publishing checks.
 - Learner content problem reports ("Problem melden") on text steps and questions, with an optional private screenshot, a dedicated review queue at `/panel/meldungen`, app/panel deep links and audited status handling.
+- Goals and the league leaderboard share one bottom-navigation item: `/ziele` with in-page tabs (`/ziele?tab=rangliste`); the former `/liga` route permanently redirects to the Rangliste tab.
 
 Rechecked reference pages: saved tabs, loaded daily missions, community tabs/feed, profile badges/settings. Reference purchases, private backend rules and locked full curriculum were not inspected. No exact complete feature parity is claimed.
 

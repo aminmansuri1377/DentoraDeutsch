@@ -1,2 +1,2 @@
-import { GoalsPage } from "@/features/gamification/goals-page";
-export default GoalsPage;
+import { GamificationPage } from "@/features/gamification/gamification-page";
+export default GamificationPage;

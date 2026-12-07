@@ -5,7 +5,6 @@ import { BrandWordmark } from "./brand-wordmark";
 import {
   BookOpen,
   Users,
-  Trophy,
   Target,
   UserRound,
   Gem,
@@ -18,7 +17,6 @@ import { useTRPC } from "@/trpc/provider";
 const navigation = [
   ["/lernen", "Lernen", BookOpen],
   ["/community", "Community", Users],
-  ["/liga", "Rangliste", Trophy],
   ["/ziele", "Ziele", Target],
   ["/profil", "Profil", UserRound],
 ] as const;
@@ -38,6 +36,9 @@ export function AppShell({
   const game = demo ? { streak: 7, gems: 125, hearts: 5 } : header.data?.game;
   const href = (route: string) =>
     demo ? `/demo${route === "/lernen" ? "" : route}` : route;
+  // The league leaderboard is the Rangliste tab of /ziele.
+  const isActive = (route: string) =>
+    path === href(route) || (route === "/ziele" && path === href("/liga"));
   return (
     <div className="app-shell mobile-shell">
       <a className="skip" href="#main">
@@ -98,8 +99,8 @@ export function AppShell({
           <Link
             key={route}
             href={href(route)}
-            aria-current={path === href(route) ? "page" : undefined}
-            className={path === href(route) ? "active" : ""}
+            aria-current={isActive(route) ? "page" : undefined}
+            className={isActive(route) ? "active" : ""}
           >
             <span>
               <Icon size={21} />

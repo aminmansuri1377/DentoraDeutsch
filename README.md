@@ -16,6 +16,7 @@ No `.env` file is required for the local test. When DATABASE_URL is absent, the 
 
 - `/anmelden`: enter any valid email to register/sign in immediately, **without a code or email**.
 - `/lernen`: real database-backed learner app, deliberately phone-sized (maximum 480px) even on desktop.
+- `/ziele`: daily goals, streak and missions, with the weekly/monthly Rangliste as a second tab (`?tab=rangliste`). Old `/liga` links redirect there permanently.
 - `/panel`: separate desktop administration. Test password: **1111**.
 - `/demo`: independent visual sample data; not your database records.
 
