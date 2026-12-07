@@ -43,7 +43,11 @@ beforeAll(async () => {
     readFileSync(
       "prisma/migrations/202611280001_german_curriculum/migration.sql",
       "utf8",
-    ),
+    ) +
+      readFileSync(
+        "prisma/migrations/202612070001_content_reports/migration.sql",
+        "utf8",
+      ),
   );
   state.db = new PrismaClient({ adapter: new PrismaPGlite(engine) });
 });
@@ -52,7 +56,7 @@ afterAll(async () => {
   await engine.close();
 });
 it("includes every Prisma model with a usable record key", () => {
-  expect(allMetadata()).toHaveLength(50);
+  expect(allMetadata()).toHaveLength(51);
   for (const m of allMetadata()) {
     expect(m.keys.length).toBeGreaterThan(0);
     expect(m.fields.length).toBeGreaterThan(0);
@@ -85,7 +89,7 @@ it("encrypts keys and detects tampering", () => {
   expect(unseal(token)).toEqual({ token: "private-token" });
   expect(unseal(token.slice(0, -5) + "wrong")).toBeNull();
 });
-it("supports create/read/update for all 50 tables and deletes in reverse dependency order", async () => {
+it("supports create/read/update for all 51 tables and deletes in reverse dependency order", async () => {
   const ids: Record<string, string> = {};
   const rows: { model: string; key: string }[] = [];
   for (const m of allMetadata()) {

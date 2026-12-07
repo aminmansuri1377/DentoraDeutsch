@@ -3,13 +3,14 @@
 Implemented in this revision:
 - Next.js 16.4.3 stable with App Router, confirmed against the current official release.
 - Phone-sized learner layout on every viewport, bottom navigation, separate desktop administration.
-- `/panel`: create/list/search/details/edit/delete for all 49 models, relation selectors, enum/date/number/boolean/text fields, pagination and deletion impact confirmation.
+- `/panel`: create/list/search/details/edit/delete for all 51 models, relation selectors, enum/date/number/boolean/text fields, pagination and deletion impact confirmation.
 - Test panel password `1111`, independent panel cookie, rate limiting and production verified-admin fallback.
 - Immediate register/login with any valid email, no code or mail in test mode, separate cookies, logout.
 - Local persistent test DB with automatic migration/seed; Supabase remains the production DB.
 - Three short original anatomy lessons plus platform introduction; the full reference curriculum is intentionally not required by the revised brief.
 - Four saved-content tabs: lessons, questions, highlights, review. Added question-save and question-report controls, text highlighting and link sharing.
 - Automatic lesson-version bump on panel content changes and structural publishing checks.
+- Learner content problem reports ("Problem melden") on text steps and questions, with an optional private screenshot, a dedicated review queue at `/panel/meldungen`, app/panel deep links and audited status handling.
 
 Rechecked reference pages: saved tabs, loaded daily missions, community tabs/feed, profile badges/settings. Reference purchases, private backend rules and locked full curriculum were not inspected. No exact complete feature parity is claimed.
 
@@ -26,7 +27,7 @@ Reference: authenticated Dentigo UI inspected previously and learning path/saved
 | German purple interface | Desktop/mobile layouts, common components, independent demo | Browser visuals observed; browser click progression could not be confirmed in managed preview; UI component tests cover progression |
 | Email sign-in | Auth.js email magic links, DB sessions, 15-minute tokens, email limit | Actual SMTP/provider verification and operational anti-abuse |
 | Learning catalogs | Courses, chapters, ordered lessons, specialty selection | 17 dental catalogs are drafts, not copied course content |
-| Lessons/quizzes | Reading blocks, single-choice/true-false data, hint, answer feedback, pass/fail, bookmarks | Image/audio/video player, content-report UI, highlights selection UI and share-image export |
+| Lessons/quizzes | Reading blocks, single-choice/true-false data, hint, answer feedback, pass/fail, bookmarks, content problem reports | Image/audio/video player, highlights selection UI and share-image export |
 | Progress | Per-lesson completion, attempts, scores, activity, first-completion rewards | Exact reference XP/pass formula unverified; active time heartbeat needed |
 | Review | Wrong-answer review cards and saved/review screens | Scheduled repetition algorithm, question bookmarking UI, review-card rescheduling |
 | Hearts/streak/gems | Regeneration at lesson start, spending, guards, unique reward ledger | Reference account heart caps were inconsistent; final commercial rules require confirmation |

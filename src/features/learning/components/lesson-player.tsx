@@ -55,6 +55,7 @@ export function LessonPlayer({
   bookmarked = false,
   bookmarkLoading = false,
   demo = false,
+  startPosition,
   renderTools,
 }: {
   lesson: LessonContent;
@@ -76,13 +77,23 @@ export function LessonPlayer({
   bookmarked?: boolean;
   bookmarkLoading?: boolean;
   demo?: boolean;
+  startPosition?: number;
   renderTools?: (context: {
     questionId?: string;
     blockId?: string;
     text?: string;
+    lessonId: string;
+    lessonTitle: string;
+    position?: number;
+    questionPrompt?: string;
   }) => React.ReactNode;
 }) {
-  const [step, setStep] = useState(0),
+  const sequence = lessonSequence(lesson.blocks, lesson.questions);
+  const [step, setStep] = useState(() => {
+    if (startPosition == null) return 0;
+    const index = sequence.findIndex((item) => item.position === startPosition);
+    return index > 0 ? index : 0;
+  }),
     [attempt, setAttempt] = useState<string>(),
     [word, setWord] = useState(""),
     [selected, setSelected] = useState<string>(),
@@ -93,7 +104,6 @@ export function LessonPlayer({
     [error, setError] = useState<string>(),
     [savedOverride, setSavedOverride] = useState<boolean | undefined>();
   const saved = savedOverride ?? bookmarked;
-  const sequence = lessonSequence(lesson.blocks, lesson.questions);
   const current = sequence[step];
   const block = current?.type === "block" ? current.item : undefined;
   const question = current?.type === "question" ? current.item : undefined;
@@ -287,6 +297,10 @@ export function LessonPlayer({
         questionId: question?.id,
         blockId: block?.id,
         text: block?.text,
+        lessonId: lesson.id,
+        lessonTitle: lesson.title,
+        position: current?.position,
+        questionPrompt: question?.prompt,
       })}
       {error && <ErrorNotice message={error} />}
       <div className="lesson-actions">

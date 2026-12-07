@@ -4,7 +4,13 @@ import { useTRPC } from "@/trpc/provider";
 import { Loading, ErrorNotice } from "@/components/ui/feedback";
 import { LessonTools } from "./lesson-tools";
 import { LessonPlayer } from "./lesson-player";
-export function LessonPage({ id }: { id: string }) {
+export function LessonPage({
+  id,
+  startPosition,
+}: {
+  id: string;
+  startPosition?: number;
+}) {
   const api = useTRPC(),
     cache = useQueryClient();
   const lesson = useQuery(api.learning.lesson.queryOptions({ id }));
@@ -19,6 +25,7 @@ export function LessonPage({ id }: { id: string }) {
   return (
     <LessonPlayer
       key={id}
+      startPosition={startPosition}
       renderTools={(context) => <LessonTools {...context} />}
       bookmarked={saved.data?.some((item) => item.lessonId === id) ?? false}
       bookmarkLoading={saved.isPending}

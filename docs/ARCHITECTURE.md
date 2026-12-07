@@ -1,6 +1,6 @@
 # v0.2 architecture changes
 
-The learner UI is deliberately constrained to 480px; `/panel` is a separate desktop workspace. All 49 model CRUD screens are metadata-driven. Full schema metadata is generated at build time because Prisma 7 runtime DMMF strips required/default/index metadata. The generated registry preserves foreign-key definitions and supports correct forms and encrypted record keys, including compound-key VerificationToken records.
+The learner UI is deliberately constrained to 480px; `/panel` is a separate desktop workspace. All 51 model CRUD screens are metadata-driven. Full schema metadata is generated at build time because Prisma 7 runtime DMMF strips required/default/index metadata. The generated registry preserves foreign-key definitions and supports correct forms and encrypted record keys, including compound-key VerificationToken records.
 
 Test email sign-in uses its own random database session token and cookie, separate from the verified Auth.js cookie. Test panel login uses an encrypted 8-hour cookie and is independent of learner identity. In production with test mode disabled, only verified ADMIN accounts can enter full CRUD. Local PGlite is optional and dev-only; production keeps the pg adapter for Supabase.
 

@@ -4,11 +4,18 @@ import { allMetadata } from "../panel/registry";
 import { curriculumTree, curriculumLesson } from "../panel/curriculum";
 import {
   listRecords,
+  readRecord,
   saveRecord,
   deleteRecord,
   relationOptions,
   deletionImpact,
 } from "../panel/service";
+import {
+  listContentReports,
+  openContentReportCount,
+  contentReportDetail,
+  updateContentReport,
+} from "../panel/reports";
 const target = z.object({ model: z.string().max(60) });
 export const panelRouter = router({
   curriculum: panelProcedure.query(() => curriculumTree()),
@@ -50,4 +57,35 @@ export const panelRouter = router({
   options: panelProcedure
     .input(target.extend({ search: z.string().max(100).default("") }))
     .query(({ input }) => relationOptions(input.model, input.search)),
+  record: panelProcedure
+    .input(target.extend({ key: z.string().max(3000) }))
+    .query(({ input }) => readRecord(input.model, input.key)),
+  reports: panelProcedure
+    .input(
+      z.object({
+        page: z.number().int().min(0).max(100000).default(0),
+        status: z
+          .enum(["OPEN", "IN_REVIEW", "RESOLVED", "REJECTED"])
+          .optional(),
+        search: z.string().max(150).default(""),
+      }),
+    )
+    .query(({ input }) =>
+      listContentReports(input.page, input.status, input.search),
+    ),
+  report: panelProcedure
+    .input(z.object({ id: z.string().min(1).max(150) }))
+    .query(({ input }) => contentReportDetail(input.id)),
+  reportCount: panelProcedure.query(() => openContentReportCount()),
+  updateReport: panelProcedure
+    .input(
+      z.object({
+        id: z.string().min(1).max(150),
+        status: z.enum(["OPEN", "IN_REVIEW", "RESOLVED", "REJECTED"]),
+        adminNote: z.string().trim().max(2000).optional(),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      updateContentReport({ ...input, actorId: ctx.panel.actorId }),
+    ),
 });

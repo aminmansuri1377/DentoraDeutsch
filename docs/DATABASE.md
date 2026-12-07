@@ -1,6 +1,6 @@
 # Database inventory
 
-49 models. `schema.prisma` is authoritative; the SQL migration adds constraints and RLS defense.
+51 models. `schema.prisma` is authoritative; the SQL migration adds constraints and RLS defense. `ContentReport` (learner content problem reports) is separate from the social `Report` model and stores the target block/question, a lesson version snapshot and a private screenshot path.
 
 | Model | Main fields | Relations |
 |---|---|---|

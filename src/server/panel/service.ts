@@ -207,6 +207,12 @@ export async function deleteRecord(
     mapError(error);
   }
 }
+export async function readRecord(model: string, key: string) {
+  const row = await delegate(db, model).findUnique({
+    where: decodeKey(model, key),
+  });
+  return row ? publicRow(model, row) : null;
+}
 export async function relationOptions(model: string, search: string) {
   const meta = metadata(model);
   const labelField =

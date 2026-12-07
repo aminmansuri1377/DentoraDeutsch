@@ -16,6 +16,7 @@ import {
   ShoppingBag,
   Settings2,
   GraduationCap,
+  Inbox,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -26,6 +27,7 @@ import { RecordTable, displayValue } from "./record-table";
 import { RecordEditor } from "./record-editor";
 import { DeleteDialog } from "./delete-dialog";
 import { CurriculumManager } from "./curriculum-manager";
+import { ReportsManager } from "./reports-manager";
 const groupIcons: Record<string, typeof Database> = {
   Lerninhalte: BookOpen,
   "Mitglieder & Zugang": Users,
@@ -37,12 +39,15 @@ const groupIcons: Record<string, typeof Database> = {
 export function PanelWorkspace({
   selected,
   testMode,
+  initialKey,
 }: {
   selected?: string;
   testMode: boolean;
+  initialKey?: string;
 }) {
   const api = useTRPC();
   const metadata = useQuery(api.panel.metadata.queryOptions());
+  const openReports = useQuery(api.panel.reportCount.queryOptions());
   const [filter, setFilter] = useState("");
   if (metadata.isPending)
     return (
@@ -82,6 +87,21 @@ export function PanelWorkspace({
           >
             <BookOpen size={17} />
             Lehrplan bearbeiten
+          </Link>
+          <Link
+            href="/panel/meldungen"
+            className={selected === "meldungen" ? "active" : ""}
+          >
+            <Inbox size={17} />
+            Meldungen
+            {!!openReports.data && (
+              <span
+                className="panel-nav-badge"
+                aria-label={`${openReports.data} offene Meldungen`}
+              >
+                {openReports.data}
+              </span>
+            )}
           </Link>
           <Link href="/panel" className={!selected ? "active" : ""}>
             <Database size={17} />
@@ -136,10 +156,16 @@ export function PanelWorkspace({
             <span className="avatar">AD</span>
           </span>
         </header>
-        {selected === "curriculum" ? (
+        {selected === "meldungen" ? (
+          <ReportsManager />
+        ) : selected === "curriculum" ? (
           <CurriculumManager models={models} />
         ) : current ? (
-          <ModelManager key={current.name} model={current} />
+          <ModelManager
+            key={current.name}
+            model={current}
+            initialKey={initialKey}
+          />
         ) : selected ? (
           <ErrorNotice message="Dieser Verwaltungsbereich existiert nicht." />
         ) : (
@@ -202,8 +228,22 @@ export function PanelWorkspace({
 function Shield() {
   return <Settings2 />;
 }
-function ModelManager({ model }: { model: PanelModel }) {
+function ModelManager({
+  model,
+  initialKey,
+}: {
+  model: PanelModel;
+  initialKey?: string;
+}) {
   const api = useTRPC();
+  const initial = useQuery({
+    ...api.panel.record.queryOptions({
+      model: model.name,
+      key: initialKey ?? "",
+    }),
+    enabled: !!initialKey,
+  });
+  const [openedInitial, setOpenedInitial] = useState(false);
   const [search, setSearch] = useState(""),
     [page, setPage] = useState(0),
     [editor, setEditor] = useState<PanelRecord | "new" | null>(null),
@@ -221,6 +261,12 @@ function ModelManager({ model }: { model: PanelModel }) {
       setPage(Math.max(0, data.data.pages - 1));
     }
   }, [data.data, page]);
+  useEffect(() => {
+    if (initial.data && !openedInitial) {
+      setEditor(initial.data);
+      setOpenedInitial(true);
+    }
+  }, [initial.data, openedInitial]);
   return (
     <div className="panel-content">
       <div className="panel-heading">

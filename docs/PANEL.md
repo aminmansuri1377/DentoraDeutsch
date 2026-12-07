@@ -31,6 +31,16 @@ Deletion is permanent. The dialog reports immediate dependents; recursive cascad
 
 Changing Order.status is a database edit, not a Stripe refund. Changing one wallet/ledger row does not run all economic reconciliation rules. For live financial actions, use an audited business workflow and a payment provider. Do not infer that raw CRUD provides those external effects.
 
+## Meldungen
+
+Learners can report a problem on any lesson text step or question ("Problem melden"). Reports arrive under `/panel/meldungen`, and the sidebar shows the number of open reports.
+
+- The list is filtered by status (Offen, In Prüfung, Erledigt, Abgelehnt), searchable by message, lesson title or reporter, newest first, 20 rows per page.
+- The detail view shows the reporter, course/chapter/lesson, the reported text or question, the lesson version at report time versus the current version (flagged when the lesson changed since), the message and, if attached, a private screenshot.
+- "Seite in der App öffnen" opens the exact learner step. "Im Panel bearbeiten" opens the schema-driven editor for that block or question. If the target was deleted, the button falls back to the lesson editor.
+- Status changes and the internal note are stored together with an AuditLog entry. Screenshots are never public: the panel requests a five-minute signed URL from the private `report` bucket (see DEPLOYMENT.md).
+- `ContentReport` stays available as a regular table under Lerninhalte for raw edits.
+
 ## After changing Prisma
 
 Run `npm run db:generate`. It generates Prisma Client and the full DMMF-based panel registry. `npm run build` also regenerates both. A migration is still required for physical database changes. The registry does not accept arbitrary table names, raw SQL or nested relation writes from the browser.

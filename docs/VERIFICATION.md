@@ -1,14 +1,14 @@
 # Verification — v0.2, 2026-10-28
 
 - Next.js: 16.4.3 stable; App Router throughout.
-- Prisma Client and full panel metadata generated successfully; 49 models.
+- Prisma Client and full panel metadata generated successfully; 51 models.
 - TypeScript strict check passed.
 - Production build passed after isolating a stale development/build cache.
 - 26 tests across 6 files passed.
 
 ## Administration coverage
 
-A real SQL migration is executed in an isolated PGlite PostgreSQL database. The integration test creates, reads and updates records in **each of the 49 models**, then deletes them in reverse dependency order. It covers composite-key VerificationToken and secret masking for Session/VerificationToken. Additional tests reject unknown models, unknown fields, invalid enum/number values, nested writes and primary-key edits; test encrypted keys and cookie tampering; and deny unauthenticated panel operations.
+A real SQL migration is executed in an isolated PGlite PostgreSQL database. The integration test creates, reads and updates records in **each of the 51 models**, then deletes them in reverse dependency order. It covers composite-key VerificationToken and secret masking for Session/VerificationToken. Additional tests reject unknown models, unknown fields, invalid enum/number values, nested writes and primary-key edits; test encrypted keys and cookie tampering; and deny unauthenticated panel operations.
 
 ## Login and access coverage
 

@@ -4,14 +4,36 @@ function contentSecurityPolicy(frameAncestors: "'none'" | "'self'") {
   return (
     "default-src 'self'; script-src 'self' 'unsafe-inline'" +
     (process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : "") +
-    "; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self'; frame-ancestors " +
+    "; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self'; frame-ancestors " +
     frameAncestors +
     "; base-uri 'self'; form-action 'self'"
   );
 }
 
+type RemotePatterns = NonNullable<NextConfig["images"]>["remotePatterns"];
+
+/** Signed links of the private report bucket, served through next/image. */
+function reportStoragePatterns(): RemotePatterns {
+  const raw = process.env.SUPABASE_URL;
+  if (!raw) return [];
+  try {
+    const url = new URL(raw);
+    if (url.protocol !== "https:" || url.username || url.password) return [];
+    return [
+      {
+        protocol: "https",
+        hostname: url.hostname,
+        pathname: "/storage/v1/object/sign/**",
+      },
+    ];
+  } catch {
+    return [];
+  }
+}
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  images: { remotePatterns: reportStoragePatterns() },
   serverExternalPackages: ["@electric-sql/pglite", "pglite-prisma-adapter"],
   outputFileTracingExcludes: {
     "/*": [

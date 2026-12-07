@@ -8,6 +8,7 @@ import { gameRouter } from "./game";
 import { supportRouter } from "./support";
 import { shopRouter } from "./shop";
 import { adminRouter } from "./admin";
+import { reportRouter } from "./report";
 export const appRouter = router({
   preview: previewRouter,
   panel: panelRouter,
@@ -18,5 +19,6 @@ export const appRouter = router({
   support: supportRouter,
   shop: shopRouter,
   admin: adminRouter,
+  report: reportRouter,
 });
 export type AppRouter = typeof appRouter;

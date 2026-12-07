@@ -26,13 +26,17 @@ npm run db:migrate
 npm run db:seed
 ```
 
-Use migrations, not `db push`, for production. Do not run `migrate reset` on production. The schema has 49 models; SQL includes indexes, foreign keys and check constraints.
+Use migrations, not `db push`, for production. Do not run `migrate reset` on production. The schema has 51 models; SQL includes indexes, foreign keys and check constraints.
 
 ## 2. Email-only login
 
 Configure a transactional SMTP provider with verified sender domain, SPF/DKIM and SMTP TLS. Set `EMAIL_SERVER` and `EMAIL_FROM`. Set `AUTH_URL` to the exact HTTPS production origin, with no path; generate `AUTH_SECRET` securely (for example `openssl rand -base64 32`) and store it in Vercel secrets. Do not commit secrets.
 
 Auth.js stores hashed verification tokens; links expire after 15 minutes and are single-use. Test actual message delivery, expired/replayed links, normalized addresses and sign-out/session revocation. Never log magic links in production. Add trusted-platform IP rate limiting/WAF before public launch; the application email/account limit alone is not enough for distributed mail abuse.
+
+## 2b. Private report bucket
+
+Learners can attach a screenshot to a content problem report. Create a Supabase Storage bucket named `report` (or set `REPORT_BUCKET`) and mark it **private**: no public access and no public URLs. The server uploads with the service-role key (`SUPABASE_SERVICE_ROLE_KEY` or `SUPABASE_SECRET_KEY`); the panel only receives short-lived signed URLs, and screenshots are re-encoded to WebP before upload. The bucket is not created automatically. Without it, reports still work; only the optional screenshot upload fails.
 
 ## 3. Vercel
 

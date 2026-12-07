@@ -36,6 +36,7 @@ export const modelLabels: Record<string, string> = {
   PostBookmark: "Gespeicherte Beiträge",
   Follow: "Follower",
   Report: "Meldungen",
+  ContentReport: "Inhaltsmeldungen",
   Product: "Produkte",
   Order: "Bestellungen",
   Entitlement: "Kurszugänge",
@@ -175,6 +176,13 @@ export const fieldLabels: Record<string, string> = {
   entityId: "Datensatz-ID",
   count: "Anzahl",
   objectKey: "Speicherschlüssel",
+  targetType: "Meldeziel",
+  lessonBlockId: "Gemeldeter Lerninhalt",
+  pagePath: "Seitenpfad",
+  message: "Nachricht",
+  screenshotPath: "Screenshot-Pfad",
+  adminNote: "Interne Notiz",
+  resolvedById: "Bearbeitet von",
   mimeType: "Dateityp",
   size: "Dateigröße (Bytes)",
   processedAt: "Verarbeitet am",
@@ -200,6 +208,12 @@ export const enumLabels: Record<string, string> = {
   PAID: "Bezahlt",
   REFUNDED: "Erstattet",
   CANCELLED: "Storniert",
+  LESSON_BLOCK: "Lerninhalt",
+  LESSON_GENERAL: "Lektion allgemein",
+  OPEN: "Offen",
+  IN_REVIEW: "In Prüfung",
+  RESOLVED: "Erledigt",
+  REJECTED: "Abgelehnt",
 };
 export function modelGroup(name: string) {
   if (
@@ -212,6 +226,7 @@ export function modelGroup(name: string) {
       "LessonReference",
       "Question",
       "AnswerOption",
+      "ContentReport",
     ].includes(name)
   )
     return "Lerninhalte";

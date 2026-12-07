@@ -2,25 +2,33 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Bookmark, Highlighter, Flag, Share2 } from "lucide-react";
+import { Bookmark, Highlighter, Share2, TriangleAlert } from "lucide-react";
 import { useTRPC } from "@/trpc/provider";
 import { useAction } from "@/hooks/use-action";
 import { Button } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
+import { ContentReportDialog } from "./content-report-dialog";
 export function LessonTools({
   questionId,
   blockId,
   text,
+  lessonId,
+  lessonTitle,
+  position,
+  questionPrompt,
 }: {
   questionId?: string;
   blockId?: string;
   text?: string;
+  lessonId: string;
+  lessonTitle: string;
+  position?: number;
+  questionPrompt?: string;
 }) {
   const api = useTRPC(),
     cache = useQueryClient(),
     action = useAction();
-  const [report, setReport] = useState(false),
-    [reason, setReason] = useState("");
+  const [problem, setProblem] = useState(false),
+    [confirmation, setConfirmation] = useState("");
   const questionBookmarks = useQuery(api.learning.questionBookmarks.queryOptions());
   const highlights = useQuery(api.learning.highlights.queryOptions());
   const bookmarkedQuestion = !!questionId &&
@@ -28,8 +36,7 @@ export function LessonTools({
   const blockHighlights = highlights.data?.filter((item) => item.blockId === blockId) ?? [];
   const save = useMutation(api.learning.saveQuestion.mutationOptions()),
     highlight = useMutation(api.learning.highlight.mutationOptions()),
-    removeHighlight = useMutation(api.learning.removeHighlight.mutationOptions()),
-    flag = useMutation(api.learning.reportQuestion.mutationOptions());
+    removeHighlight = useMutation(api.learning.removeHighlight.mutationOptions());
   return (
     <div className="lesson-tools">
       <div>
@@ -86,10 +93,10 @@ export function LessonTools({
           <Share2 size={16} />
           Teilen
         </Button>
-        {questionId && (
-          <Button variant="ghost" onClick={() => setReport(true)}>
-            <Flag size={16} />
-            Melden
+        {(questionId || blockId) && (
+          <Button variant="ghost" onClick={() => setProblem(true)}>
+            <TriangleAlert size={16} />
+            Problem melden
           </Button>
         )}
       </div>
@@ -98,31 +105,30 @@ export function LessonTools({
           {action.message}
         </p>
       )}
-      {report && questionId && (
-        <Dialog title="Frage melden" onClose={() => setReport(false)}>
-          <form
-            className="delete-body"
-            onSubmit={(e) => {
-              e.preventDefault();
-              action.run(async () => {
-                await flag.mutateAsync({ questionId, reason });
-                setReport(false);
-              }, "Vielen Dank für deinen Hinweis.");
-            }}
-          >
-            <label htmlFor="report-reason">Was ist dir aufgefallen?</label>
-            <textarea
-              id="report-reason"
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              minLength={5}
-              maxLength={1000}
-              required
-            />
-            <p role="status">{action.message}</p>
-            <Button disabled={action.pending}>Hinweis senden</Button>
-          </form>
-        </Dialog>
+      {confirmation && (
+        <p role="status" className="notice success">
+          {confirmation}
+        </p>
+      )}
+      {problem && (
+        <ContentReportDialog
+          lessonId={lessonId}
+          lessonTitle={lessonTitle}
+          targetType={questionId ? "QUESTION" : "LESSON_BLOCK"}
+          lessonBlockId={blockId}
+          questionId={questionId}
+          stepPosition={position}
+          summary={
+            questionId
+              ? `Frage: ${(questionPrompt ?? "").slice(0, 180)}`
+              : `Lernschritt ${position ?? "?"}`
+          }
+          onSent={() => {
+            setProblem(false);
+            setConfirmation("Danke! Dein Hinweis wurde gesendet.");
+          }}
+          onClose={() => setProblem(false)}
+        />
       )}
     </div>
   );
