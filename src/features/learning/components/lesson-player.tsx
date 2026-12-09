@@ -8,7 +8,7 @@ import { Progress } from "@/components/ui/progress";
 import { ErrorNotice } from "@/components/ui/feedback";
 import { LetterAnswer } from "./letter-answer";
 import { StudyCard } from "./study-card";
-import { lessonSequence } from "../content-tree";
+import { lessonSequence, questionBodyContent } from "../content-tree";
 import { RichContent } from "./rich-content";
 import { LessonReferences, type ReferenceView } from "./lesson-references";
 import styles from "./lesson-player.module.css";
@@ -108,6 +108,12 @@ export function LessonPlayer({
   const block = current?.type === "block" ? current.item : undefined;
   const question = current?.type === "question" ? current.item : undefined;
   const feedback = question ? answers[question.id] : undefined;
+  const bodyContent = question
+    ? questionBodyContent(
+        question.content,
+        question.options.map((option) => option.text),
+      )
+    : null;
   const chosen = feedback?.optionId ?? selected;
   const acting = useRef(false);
   const total = sequence.length;
@@ -231,11 +237,8 @@ export function LessonPlayer({
         ) : question ? (
           <>
             <span className="eyebrow">DEIN WISSENSCHECK</span>
-            {question.content ? (
-              <RichContent
-                value={question.content}
-                fallback={question.prompt}
-              />
+            {bodyContent ? (
+              <RichContent value={bodyContent} fallback={question.prompt} />
             ) : (
               <h2>{question.prompt}</h2>
             )}

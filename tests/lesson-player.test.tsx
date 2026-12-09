@@ -209,3 +209,64 @@ it("keeps submitted answers after a finish failure and retries finish only", asy
   expect(answer).toHaveBeenCalledTimes(1);
   expect(finish).toHaveBeenCalledTimes(2);
 });
+
+it("shows the answer choices only once when the question body repeats them", () => {
+  const duplicated = {
+    id: "l",
+    title: "Lektion",
+    blocks: [],
+    questions: [
+      {
+        id: "q",
+        stepPosition: 1,
+        prompt: "Welche Antwort?",
+        content: JSON.stringify([
+          { tag: "p", children: [{ tag: "text", text: "Welche Antwort?" }] },
+          {
+            tag: "div",
+            children: [
+              {
+                tag: "div",
+                children: [
+                  { tag: "div", children: [{ tag: "text", text: "01" }] },
+                  {
+                    tag: "div",
+                    children: [{ tag: "text", text: "Antwort A" }],
+                  },
+                ],
+              },
+              {
+                tag: "div",
+                children: [
+                  { tag: "div", children: [{ tag: "text", text: "02" }] },
+                  {
+                    tag: "div",
+                    children: [{ tag: "text", text: "Antwort B" }],
+                  },
+                ],
+              },
+            ],
+          },
+        ]),
+        options: [
+          { id: "a", text: "Antwort A" },
+          { id: "b", text: "Antwort B" },
+        ],
+      },
+    ],
+  };
+  render(
+    <LessonPlayer
+      lesson={duplicated}
+      onStart={async () => "attempt"}
+      onAnswer={async () => ({ correct: true, explanation: "Gut" })}
+      onFinish={async () => ({ score: 100, xp: 25 })}
+      onBookmark={async () => {}}
+    />,
+  );
+  expect(screen.getAllByText("Antwort A")).toHaveLength(1);
+  expect(screen.getAllByText("Antwort B")).toHaveLength(1);
+  expect(screen.getAllByText("Welche Antwort?", { exact: false })).toHaveLength(
+    1,
+  );
+});

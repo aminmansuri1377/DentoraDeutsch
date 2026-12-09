@@ -5,7 +5,10 @@ import { RichContent } from "@/features/learning/components/rich-content";
 import {
   lessonSequence,
   normalizeLetterAnswer,
+  questionBodyContent,
   validLetterBank,
+  withoutAnswerOptions,
+  type ContentNode,
 } from "@/features/learning/content-tree";
 afterEach(cleanup);
 it("keeps mixed theory/question order while retaining the legacy block-first order", () => {
@@ -74,4 +77,47 @@ it("renders tables, lists, captions and public course images without raw HTML or
   expect(
     screen.getByText("Lehrtext").parentElement?.getAttribute("onclick"),
   ).toBeNull();
+});
+
+const questionText: ContentNode = {
+  tag: "p",
+  children: [{ tag: "text", text: "Welche Antwort stimmt?" }],
+};
+const optionList: ContentNode = {
+  tag: "div",
+  children: ["Richtig", "Falsch"].map((text, index) => ({
+    tag: "div",
+    children: [
+      { tag: "div", children: [{ tag: "text", text: `0${index + 1}` }] },
+      { tag: "div", children: [{ tag: "text", text }] },
+    ],
+  })),
+};
+it("removes the repeated answer list from imported question bodies", () => {
+  expect(
+    withoutAnswerOptions([questionText, optionList], ["Richtig", "Falsch"]),
+  ).toEqual([questionText]);
+  expect(
+    questionBodyContent(JSON.stringify([questionText, optionList]), [
+      "Richtig",
+      "Falsch",
+    ]),
+  ).toBe(JSON.stringify([questionText]));
+  expect(
+    questionBodyContent(JSON.stringify([optionList]), ["Richtig", "Falsch"]),
+  ).toBeNull();
+});
+it("keeps question bodies that do not repeat every answer", () => {
+  const note: ContentNode = {
+    tag: "p",
+    children: [
+      { tag: "text", text: "Richtig ist hier nur eine von zwei Antworten." },
+    ],
+  };
+  expect(
+    withoutAnswerOptions([questionText, note], ["Richtig", "Falsch"]),
+  ).toEqual([questionText, note]);
+  expect(withoutAnswerOptions([questionText], ["Richtig", "Falsch"])).toEqual([
+    questionText,
+  ]);
 });

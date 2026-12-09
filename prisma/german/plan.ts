@@ -5,6 +5,7 @@ import {
   contentText,
   safeContentUrl,
   validLetterBank,
+  withoutAnswerOptions,
   type ContentNode,
 } from "../../src/features/learning/content-tree";
 
@@ -576,13 +577,17 @@ export async function planGermanImport(
               `${label}: Antwortschlüssel ist mehrdeutig.`,
             );
           }
+          const body = withoutAnswerOptions(
+            await transform(step.content),
+            options.map((option) => option.text),
+          );
           planned.questions.push({
             id: questionId,
             position: planned.questions.length + 1,
             stepPosition: step.position,
             kind: letter ? "LETTER_ORDER" : "SINGLE_CHOICE",
             prompt: step.prompt,
-            content: JSON.stringify(await transform(step.content)),
+            content: JSON.stringify(body),
             explanation: answer.explanation ?? "",
             explanationContent: answer.content?.length
               ? JSON.stringify(await transform(answer.content))

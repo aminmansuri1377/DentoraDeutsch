@@ -108,3 +108,58 @@ export function lessonSequence<
     })),
   ].sort((a, b) => a.position - b.position);
 }
+
+const normalizeOptionText = (value: string) =>
+  value.normalize("NFC").toLowerCase().replace(/\s+/g, " ").trim();
+const optionLabel = /^(?:(?:\d{1,2}|[a-zäöüß])[.)\-:]\s*|\d{1,2}\s+)/;
+const withoutOptionLabel = (value: string) =>
+  normalizeOptionText(value).replace(optionLabel, "");
+/** One wrapper node that holds a numbered row for each answer. */
+function isAnswerList(node: ContentNode, options: string[]) {
+  const children = node.children ?? [];
+  if (children.length < options.length) return false;
+  const text = normalizeOptionText(contentText([node]));
+  if (!options.every((option) => text.includes(option))) return false;
+  const rows = children.filter((child) =>
+    options.some((option) =>
+      normalizeOptionText(contentText([child])).includes(option),
+    ),
+  );
+  return rows.length >= options.length;
+}
+/** Separate sibling nodes that each repeat one answer, in order. */
+function isAnswerRows(nodes: ContentNode[], options: string[]) {
+  if (nodes.length < options.length) return false;
+  const tail = nodes.slice(nodes.length - options.length);
+  return options.every((option, index) => {
+    const text = normalizeOptionText(contentText([tail[index]]));
+    return text === option || withoutOptionLabel(text) === option;
+  });
+}
+/**
+ * Imported question bodies repeat the answer list in their rich content.
+ * The player renders the options itself, so the trailing copy is removed.
+ */
+export function withoutAnswerOptions(
+  nodes: ContentNode[],
+  optionTexts: string[],
+): ContentNode[] {
+  const options = optionTexts.map(normalizeOptionText).filter(Boolean);
+  const body = [...nodes];
+  while (options.length >= 2 && body.length) {
+    if (isAnswerList(body[body.length - 1], options)) body.pop();
+    else if (isAnswerRows(body, options))
+      body.splice(body.length - options.length);
+    else break;
+  }
+  return body;
+}
+export function questionBodyContent(
+  value: string | null | undefined,
+  optionTexts: string[],
+) {
+  const nodes = parseContent(value);
+  if (!nodes?.length) return null;
+  const body = withoutAnswerOptions(nodes, optionTexts);
+  return body.length ? JSON.stringify(body) : null;
+}
