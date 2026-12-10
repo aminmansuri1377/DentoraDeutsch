@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { ChevronRight, LockKeyhole, Search, X } from "lucide-react";
 import { useTRPC } from "@/trpc/provider";
 import { useDebounced } from "@/hooks/use-debounced";
@@ -23,10 +23,14 @@ export function LearningSearch({
   prefix?: string;
 }) {
   const router = useRouter();
+  const routerRef = useRef(router);
+  routerRef.current = router;
   const params = useSearchParams();
   const api = useTRPC();
   const paramTerm = searchTerm(params.get("q"));
   const [term, setTerm] = useState(paramTerm);
+  // Clear and back/forward skip the debounce delay for the request.
+  const [instant, setInstant] = useState<{ term: string } | null>(null);
   // Back/forward only changes the query string, never the stored state.
   // Our own writes keep the same trimmed term, so the input stays untouched.
   const lastParam = useRef(paramTerm);
@@ -34,22 +38,38 @@ export function LearningSearch({
     if (lastParam.current === paramTerm) return;
     lastParam.current = paramTerm;
     setTerm(paramTerm);
+    setInstant({ term: paramTerm });
   }, [paramTerm]);
-  // Only the request is debounced; the URL follows every keystroke.
-  const query = useDebounced(term, 300).trim();
+
+  // One debounced value drives both the request and the URL write.
+  const debounced = useDebounced(term.trim(), 300);
+  const query = instant?.term === term.trim() ? instant.term : debounced;
   const enabled = searchActive(query);
   const hits = useQuery({
     ...api.learning.search.queryOptions({ query }),
     enabled,
     retry: 0,
+    // Keep the old hits on screen while the next term loads.
+    placeholderData: keepPreviousData,
   });
 
+  // The URL follows the debounced term, so typing adds no history entries.
+  useEffect(() => {
+    if (debounced === lastParam.current) return;
+    lastParam.current = debounced;
+    routerRef.current.replace(searchHref(debounced), { scroll: false });
+  }, [debounced]);
+
   function update(value: string) {
+    setInstant(null);
     setTerm(value);
-    router.replace(searchHref(value), { scroll: false });
   }
+  // Clearing applies at once, without waiting for the debounce.
   function clear() {
-    update("");
+    setTerm("");
+    setInstant({ term: "" });
+    lastParam.current = "";
+    routerRef.current.replace(searchHref(""), { scroll: false });
   }
   function choose(pick: SearchPick, href?: string) {
     clear();

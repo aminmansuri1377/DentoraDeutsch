@@ -1017,15 +1017,43 @@
   margin: 14px 0 0;
   padding: 0 12px;
   background: #f8f5fb;
+  border: 1px solid #ede6f4;
   border-radius: 10px;
   color: #a493b1;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    color 150ms ease;
+}
+.curriculum-search-input:focus-within {
+  background: #fff;
+  border-color: #7547c8;
+  box-shadow: 0 0 0 4px rgb(171 135 232 / 0.18);
+  color: #7547c8;
 }
 .curriculum-search-input input {
   width: 100%;
+  min-height: 44px;
   border: 0;
   background: transparent;
   padding: 11px 0;
   font-size: 12px;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.curriculum-search-input input::-webkit-search-cancel-button,
+.curriculum-search-input input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+@media (forced-colors: active) {
+  .curriculum-search-input:focus-within {
+    outline: 2px solid Highlight;
+    box-shadow: none;
+  }
 }
 .curriculum-search-hint {
   margin-top: 8px;

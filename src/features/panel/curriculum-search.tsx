@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Search } from "lucide-react";
 import { useTRPC } from "@/trpc/provider";
 import { useDebounced } from "@/hooks/use-debounced";
@@ -39,6 +39,7 @@ export function CurriculumSearch({
   const hits = useQuery({
     ...api.panel.curriculumSearch.queryOptions({ query }),
     enabled,
+    placeholderData: keepPreviousData,
   });
 
   return (

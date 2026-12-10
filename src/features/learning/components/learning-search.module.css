@@ -7,41 +7,69 @@
   gap: 9px;
   min-height: 46px;
   padding: 0 12px 0 14px;
-  background: #fff;
+  background: #faf8fd;
   border: 1px solid #e9e0f5;
   border-radius: 16px;
   color: #a092b0;
   box-shadow: 0 4px 14px #8255c514;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    color 150ms ease;
 }
+/* Single rounded focus state on the wrapper, never a second box inside. */
 .field:focus-within {
-  border-color: #b795e8;
-  box-shadow: 0 0 0 3px #ae8ae433;
+  background: #fff;
+  border-color: #7547c8;
+  box-shadow: 0 0 0 4px rgb(171 135 232 / 0.18);
+  color: #7547c8;
 }
 .field input {
   flex: 1;
   min-width: 0;
+  min-height: 44px;
   border: 0;
   background: transparent;
   font-size: 13px;
   color: #493368;
   padding: 12px 0;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
 }
 .field input::placeholder {
   color: #ad9fbb;
 }
-.field input::-webkit-search-cancel-button {
+/* Only our own clear button stays visible. */
+.field input::-webkit-search-cancel-button,
+.field input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
   display: none;
 }
 .clear {
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  margin-right: -12px;
   border: 0;
   border-radius: 50%;
-  background: #f2ecfc;
+  background: transparent;
   color: #7546b8;
   cursor: pointer;
+  transition: background-color 150ms ease;
+}
+.clear:hover {
+  background: #f2ecfc;
+}
+@media (forced-colors: active) {
+  .field:focus-within {
+    outline: 2px solid Highlight;
+    box-shadow: none;
+  }
 }
 .results {
   margin-top: 14px;
