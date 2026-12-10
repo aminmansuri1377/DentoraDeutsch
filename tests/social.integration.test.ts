@@ -32,6 +32,12 @@ beforeAll(async () => {
       "utf8",
     ),
   );
+  await pg.exec(
+    readFileSync(
+      "prisma/migrations/202612100001_content_visibility/migration.sql",
+      "utf8",
+    ),
+  );
   state.db = new PrismaClient({ adapter: new PrismaPGlite(pg) });
   a = (
     await state.db.user.create({

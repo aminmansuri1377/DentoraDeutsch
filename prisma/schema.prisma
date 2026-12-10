@@ -155,6 +155,8 @@ model Specialty {
   description String
   icon        String   @default("tooth")
   position    Int      @unique
+  /// Site visibility. Separate from the editorial status of courses and lessons.
+  isVisible   Boolean  @default(true)
   courses     Course[]
 }
 
@@ -198,6 +200,8 @@ model Lesson {
   estimatedMinutes      Int               @default(5)
   freePreview           Boolean           @default(false)
   status                ContentStatus     @default(DRAFT)
+  /// Site visibility. Hiding never changes status, version or user data.
+  isVisible             Boolean           @default(true)
   reviewedAt            DateTime?
   reviewerName          String?
   version               Int               @default(1)

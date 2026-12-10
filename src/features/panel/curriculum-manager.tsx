@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/trpc/provider";
 import { Button } from "@/components/ui/button";
 import { Loading, ErrorNotice } from "@/components/ui/feedback";
@@ -53,6 +53,50 @@ export function CurriculumManager({ models }: { models: PanelModel[] }) {
     model: string;
     record: PanelRecord;
   }>();
+  const setVisibility = useMutation(
+    api.panel.setLessonVisibility.mutationOptions(),
+  );
+  const setSpecialtyVisibility = useMutation(
+    api.panel.setSpecialtyVisibility.mutationOptions(),
+  );
+  // Optimistic overrides keep the switch responsive until the server answers.
+  const [overrides, setOverrides] = useState<Record<string, boolean>>({});
+  const [busy, setBusy] = useState<Record<string, boolean>>({});
+  const [visibilityError, setVisibilityError] = useState("");
+  const [confirmSpecialty, setConfirmSpecialty] = useState<string>();
+  const visible = (id: string, fallback: boolean) => overrides[id] ?? fallback;
+  async function applyVisibility(
+    kind: "Specialty" | "Lesson",
+    id: string,
+    next: boolean,
+  ) {
+    setOverrides((current) => ({ ...current, [id]: next }));
+    setBusy((current) => ({ ...current, [id]: true }));
+    setVisibilityError("");
+    try {
+      if (kind === "Specialty")
+        await setSpecialtyVisibility.mutateAsync({ id, isVisible: next });
+      else await setVisibility.mutateAsync({ id, isVisible: next });
+      await tree.refetch();
+    } catch (error) {
+      setOverrides((current) => {
+        const { [id]: reverted, ...rest } = current;
+        void reverted;
+        return rest;
+      });
+      setVisibilityError(
+        error instanceof Error
+          ? error.message
+          : "Sichtbarkeit konnte nicht geändert werden.",
+      );
+    } finally {
+      setBusy((current) => {
+        const { [id]: done, ...rest } = current;
+        void done;
+        return rest;
+      });
+    }
+  }
   const specialty =
     tree.data?.find((item) => item.id === specialtyId) ?? tree.data?.[0];
   const course =
@@ -64,6 +108,7 @@ export function CurriculumManager({ models }: { models: PanelModel[] }) {
   const lesson =
     chapter?.lessons.find((item) => item.id === lessonId) ??
     chapter?.lessons[0];
+  const confirmation = tree.data?.find((item) => item.id === confirmSpecialty);
   const content = useQuery(
     api.panel.curriculumLesson.queryOptions(
       { id: lesson?.id ?? "" },
@@ -211,11 +256,140 @@ export function CurriculumManager({ models }: { models: PanelModel[] }) {
             {chapter?.lessons.map((item) => (
               <option value={item.id} key={item.id}>
                 {item.position}. {item.title}
+                {visible(item.id, item.isVisible) ? "" : " · Versteckt"}
               </option>
             ))}
           </select>
         </label>
       </div>
+      <section className="panel-data-card">
+        <h2>Sichtbarkeit der Fachgebiete</h2>
+        <p>
+          Versteckte Inhalte verschwinden aus der Lernplattform. Es wird nichts
+          gelöscht: Fortschritt, Markierungen und Zertifikate bleiben
+          gespeichert und kommen beim Einblenden zurück.
+        </p>
+        {visibilityError && <ErrorNotice message={visibilityError} />}
+        <div className="curriculum-records">
+          {tree.data.map((item) => {
+            const shown = visible(item.id, item.isVisible);
+            return (
+              <article
+                key={item.id}
+                style={shown ? undefined : { opacity: 0.55 }}
+              >
+                <div>
+                  <strong>
+                    {item.title}
+                    {shown ? "" : " · Versteckt"}
+                  </strong>
+                  <small>
+                    {item.impact.courses} Kurse · {item.impact.chapters} Kapitel
+                    · {item.impact.lessons} Lektionen
+                  </small>
+                </div>
+                <div className="content-node-actions">
+                  {!shown && <span className="table-badge">Versteckt</span>}
+                  <Button
+                    variant="secondary"
+                    disabled={busy[item.id]}
+                    aria-pressed={!shown}
+                    onClick={() => {
+                      if (shown) setConfirmSpecialty(item.id);
+                      else void applyVisibility("Specialty", item.id, true);
+                    }}
+                  >
+                    {busy[item.id]
+                      ? "Speichert …"
+                      : shown
+                        ? "Verstecken"
+                        : "Sichtbar machen"}
+                  </Button>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+      {confirmation && (
+        <section
+          className="panel-data-card"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Fachgebiet verstecken"
+        >
+          <h2>„{confirmation.title}“ verstecken?</h2>
+          <p>
+            {confirmation.impact.courses} Kurse, {confirmation.impact.chapters}{" "}
+            Kapitel und {confirmation.impact.lessons} Lektionen verschwinden aus
+            der Lernplattform. Es wird nichts gelöscht.
+          </p>
+          <div className="content-node-actions">
+            <Button
+              variant="secondary"
+              onClick={() => setConfirmSpecialty(undefined)}
+            >
+              Abbrechen
+            </Button>
+            <Button
+              onClick={() => {
+                const id = confirmation.id;
+                setConfirmSpecialty(undefined);
+                void applyVisibility("Specialty", id, false);
+              }}
+            >
+              Ausblenden
+            </Button>
+          </div>
+        </section>
+      )}
+      {chapter && (
+        <section className="panel-data-card">
+          <h2>Lektionen in „{chapter.title}“</h2>
+          {!chapter.lessons.length && <p>Noch keine Lektionen.</p>}
+          <div className="curriculum-records">
+            {chapter.lessons.map((item) => {
+              const shown = visible(item.id, item.isVisible);
+              return (
+                <article
+                  key={item.id}
+                  style={shown ? undefined : { opacity: 0.55 }}
+                >
+                  <div>
+                    <strong>
+                      {item.position}. {item.title}
+                      {shown ? "" : " · Versteckt"}
+                    </strong>
+                    <small>{shown ? "Sichtbar" : "Versteckt"}</small>
+                  </div>
+                  <div className="content-node-actions">
+                    <Button
+                      variant="secondary"
+                      onClick={() => setLesson(item.id)}
+                    >
+                      Öffnen
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      disabled={busy[item.id]}
+                      aria-pressed={!shown}
+                      onClick={() =>
+                        void applyVisibility("Lesson", item.id, !shown)
+                      }
+                    >
+                      {busy[item.id]
+                        ? "Speichert …"
+                        : shown
+                          ? "Verstecken"
+                          : "Sichtbar machen"}
+                    </Button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
       <div className="content-node-actions">
         {specialty && (
           <Button

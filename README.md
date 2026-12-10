@@ -30,7 +30,7 @@ All **51 Prisma models** support create, paginated list/search, full details, ed
 
 Questions, choices, chapters, lessons, users, courses, orders, products, support, social records and all other model data can be managed at `/panel/<ModelName>`. Technical bookkeeping tables are advanced administration tools: changing one manually does not automatically reconcile every derived balance or invoke external services.
 
-Content mutations bump lesson versions. Publishing a lesson requires reading content and questions with at least two choices and exactly one correct answer. If a child edit breaks a published lesson's answer structure, it returns to REVIEW.
+Content mutations bump lesson versions. A separate `isVisible` switch on `Specialty` and `Lesson` hides content from learners without deleting it or changing status, version or learner data. Publishing a lesson requires reading content and questions with at least two choices and exactly one correct answer. If a child edit breaks a published lesson's answer structure, it returns to REVIEW.
 
 ## Test mode versus production
 

@@ -30,6 +30,7 @@ export function RecordTable({
     "subject",
     "slug",
     "status",
+    "isVisible",
     "role",
     "position",
     "createdAt",

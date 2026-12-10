@@ -1,7 +1,12 @@
 import { z } from "zod";
 import { router, panelProcedure } from "../trpc";
 import { allMetadata } from "../panel/registry";
-import { curriculumTree, curriculumLesson } from "../panel/curriculum";
+import {
+  curriculumTree,
+  curriculumLesson,
+  setSpecialtyVisibility,
+  setLessonVisibility,
+} from "../panel/curriculum";
 import {
   listRecords,
   readRecord,
@@ -22,6 +27,16 @@ export const panelRouter = router({
   curriculumLesson: panelProcedure
     .input(z.object({ id: z.string().min(1).max(150) }))
     .query(({ input }) => curriculumLesson(input.id)),
+  setSpecialtyVisibility: panelProcedure
+    .input(z.object({ id: z.string().min(1).max(150), isVisible: z.boolean() }))
+    .mutation(({ ctx, input }) =>
+      setSpecialtyVisibility(input.id, input.isVisible, ctx.panel.actorId),
+    ),
+  setLessonVisibility: panelProcedure
+    .input(z.object({ id: z.string().min(1).max(150), isVisible: z.boolean() }))
+    .mutation(({ ctx, input }) =>
+      setLessonVisibility(input.id, input.isVisible, ctx.panel.actorId),
+    ),
   metadata: panelProcedure.query(() => allMetadata()),
   list: panelProcedure
     .input(

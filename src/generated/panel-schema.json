@@ -1486,6 +1486,22 @@
           "isUpdatedAt": false
         },
         {
+          "name": "isVisible",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isUnique": false,
+          "isId": false,
+          "isReadOnly": false,
+          "hasDefaultValue": true,
+          "type": "Boolean",
+          "nativeType": null,
+          "default": true,
+          "isGenerated": false,
+          "isUpdatedAt": false,
+          "documentation": "Site visibility. Separate from the editorial status of courses and lessons."
+        },
+        {
           "name": "courses",
           "kind": "object",
           "isList": true,
@@ -2000,6 +2016,22 @@
           "default": "DRAFT",
           "isGenerated": false,
           "isUpdatedAt": false
+        },
+        {
+          "name": "isVisible",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isUnique": false,
+          "isId": false,
+          "isReadOnly": false,
+          "hasDefaultValue": true,
+          "type": "Boolean",
+          "nativeType": null,
+          "default": true,
+          "isGenerated": false,
+          "isUpdatedAt": false,
+          "documentation": "Site visibility. Hiding never changes status, version or user data."
         },
         {
           "name": "reviewedAt",

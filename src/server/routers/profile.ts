@@ -170,7 +170,12 @@ export const profileRouter = router({
   ),
   certificates: protectedProcedure.query(({ ctx }) =>
     ctx.db.certificate.findMany({
-      where: { userId: ctx.userId, revokedAt: null },
+      where: {
+        userId: ctx.userId,
+        revokedAt: null,
+        // A certificate of hidden content stays stored but is not listed.
+        course: { specialty: { isVisible: true } },
+      },
     }),
   ),
   notifications: protectedProcedure.query(({ ctx }) =>

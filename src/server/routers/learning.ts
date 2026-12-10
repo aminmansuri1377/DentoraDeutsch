@@ -4,10 +4,11 @@ import { requireLesson } from "../services/access";
 import { startLesson, submitAnswer, finishLesson } from "../services/learning";
 import { getLearningCatalog } from "../services/catalog";
 import { readLessonContent } from "../services/lesson-content";
+import { visibleLessonWhere } from "../services/visibility";
 export const learningRouter = router({
   questionBookmarks: protectedProcedure.query(({ ctx }) =>
     ctx.db.questionBookmark.findMany({
-      where: { userId: ctx.userId },
+      where: { userId: ctx.userId, question: { lesson: visibleLessonWhere } },
       include: {
         question: { select: { id: true, prompt: true, lessonId: true } },
       },
@@ -92,7 +93,7 @@ export const learningRouter = router({
     }),
   saved: protectedProcedure.query(({ ctx }) =>
     ctx.db.lessonBookmark.findMany({
-      where: { userId: ctx.userId },
+      where: { userId: ctx.userId, lesson: visibleLessonWhere },
       include: { lesson: { select: { id: true, title: true } } },
       orderBy: { createdAt: "desc" },
     }),
@@ -116,7 +117,7 @@ export const learningRouter = router({
     }),
   highlights: protectedProcedure.query(({ ctx }) =>
     ctx.db.highlight.findMany({
-      where: { userId: ctx.userId },
+      where: { userId: ctx.userId, block: { lesson: visibleLessonWhere } },
       orderBy: { createdAt: "desc" },
       include: { block: { select: { lessonId: true } } },
     }),
@@ -131,7 +132,11 @@ export const learningRouter = router({
     }),
   review: protectedProcedure.query(({ ctx }) =>
     ctx.db.reviewCard.findMany({
-      where: { userId: ctx.userId, dueAt: { lte: new Date() } },
+      where: {
+        userId: ctx.userId,
+        dueAt: { lte: new Date() },
+        question: { lesson: visibleLessonWhere },
+      },
       include: {
         question: { select: { id: true, prompt: true, lessonId: true } },
       },

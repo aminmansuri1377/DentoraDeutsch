@@ -1,6 +1,6 @@
 # Database inventory
 
-51 models. `schema.prisma` is authoritative; the SQL migration adds constraints and RLS defense. `ContentReport` (learner content problem reports) is separate from the social `Report` model and stores the target block/question, a lesson version snapshot and a private screenshot path.
+51 models. `schema.prisma` is authoritative; the SQL migration adds constraints and RLS defense. `ContentReport` (learner content problem reports) is separate from the social `Report` model and stores the target block/question, a lesson version snapshot and a private screenshot path. `Specialty.isVisible` and `Lesson.isVisible` control site visibility only. They are separate from `ContentStatus`: hiding never changes status, version or learner data. The default is `true`.
 
 | Model | Main fields | Relations |
 |---|---|---|
@@ -8,10 +8,10 @@
 | Account | id: String, type: String, provider: String, providerAccountId: String, refresh_token: String?, access_token: String?, expires_at: Int?, token_type: String?, scope: String?, id_token: String?, session_state: String?, userId: String | user → User |
 | Session | id: String, sessionToken: String, expires: DateTime, userId: String | user → User |
 | VerificationToken | identifier: String, token: String, expires: DateTime |  |
-| Specialty | id: String, slug: String, title: String, description: String, icon: String, position: Int | courses → Course[] |
+| Specialty | id: String, slug: String, title: String, description: String, icon: String, position: Int, isVisible: Boolean | courses → Course[] |
 | Course | id: String, slug: String, title: String, description: String, access: Access, status: ContentStatus, specialtyId: String, createdAt: DateTime | specialty → Specialty, chapters → Chapter[], enrollment_course → Enrollment[], certificate_course → Certificate[], product_course → Product[], entitlement_course → Entitlement[] |
 | Chapter | id: String, title: String, guide: String, position: Int, courseId: String | course → Course, lessons → Lesson[] |
-| Lesson | id: String, slug: String, title: String, position: Int, estimatedMinutes: Int, freePreview: Boolean, status: ContentStatus, reviewedAt: DateTime?, reviewerName: String?, version: Int, chapterId: String | chapter → Chapter, blocks → LessonBlock[], questions → Question[], progress → LessonProgress[], attempt_lesson → Attempt[], lessonBookmark_lesson → LessonBookmark[] |
+| Lesson | id: String, slug: String, title: String, position: Int, estimatedMinutes: Int, freePreview: Boolean, status: ContentStatus, isVisible: Boolean, reviewedAt: DateTime?, reviewerName: String?, version: Int, chapterId: String | chapter → Chapter, blocks → LessonBlock[], questions → Question[], progress → LessonProgress[], attempt_lesson → Attempt[], lessonBookmark_lesson → LessonBookmark[] |
 | LessonBlock | id: String, position: Int, kind: String, text: String, mediaUrl: String?, sourceUrl: String?, lessonId: String | lesson → Lesson, highlight_block → Highlight[] |
 | Question | id: String, position: Int, kind: QuestionKind, prompt: String, explanation: String, hint: String?, lessonId: String | lesson → Lesson, options → AnswerOption[], attemptAnswer_question → AttemptAnswer[], questionBookmark_question → QuestionBookmark[], reviewCard_question → ReviewCard[], report_question → Report[] |
 | AnswerOption | id: String, text: String, isCorrect: Boolean, position: Int, questionId: String | question → Question, attemptAnswer_option → AttemptAnswer[] |

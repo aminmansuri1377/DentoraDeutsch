@@ -24,6 +24,12 @@ it("recovers a lost acknowledgement after commit without duplicate seed rows", a
       "utf8",
     ),
   );
+  await engine.exec(
+    readFileSync(
+      "prisma/migrations/202612100001_content_visibility/migration.sql",
+      "utf8",
+    ),
+  );
   const db = new PrismaClient({ adapter: new PrismaPGlite(engine) });
   // Keep the shared test database open while simulating replacement transport clients.
   const runner = createSeedRunner(

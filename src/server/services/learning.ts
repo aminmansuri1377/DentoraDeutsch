@@ -2,6 +2,7 @@ import { TRPCError } from "@trpc/server";
 import { setTimeout as delay } from "node:timers/promises";
 import { atomic } from "../transaction";
 import { requireLesson } from "./access";
+import { visibleLessonWhere } from "./visibility";
 import { learningReviewEnabled } from "./learning-review";
 import {
   lessonSequence,
@@ -360,8 +361,11 @@ async function completeLesson(userId: string, attemptId: string) {
       const remaining = await tx.lesson.count({
         where: {
           status: "PUBLISHED",
-          chapter: { courseId: attempt.lesson.chapter.courseId },
           progress: { none: { userId } },
+          AND: [
+            visibleLessonWhere,
+            { chapter: { courseId: attempt.lesson.chapter.courseId } },
+          ],
         },
       });
       if (remaining === 0) {

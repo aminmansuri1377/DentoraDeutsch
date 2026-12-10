@@ -229,6 +229,7 @@
   border: 1px solid #e9e2f0;
   border-radius: 15px;
   overflow: hidden;
+  padding: 20px 24px;
 }
 .panel-table-toolbar {
   display: flex;

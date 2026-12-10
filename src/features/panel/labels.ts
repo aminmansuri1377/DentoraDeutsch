@@ -107,6 +107,7 @@ export const fieldLabels: Record<string, string> = {
   status: "Status",
   access: "Zugangsart",
   estimatedMinutes: "Dauer (Minuten)",
+  isVisible: "Sichtbar",
   freePreview: "Kostenlose Vorschau",
   reviewedAt: "Geprüft am",
   reviewerName: "Geprüft von",

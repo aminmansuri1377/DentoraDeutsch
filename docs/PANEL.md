@@ -19,6 +19,16 @@ Production: `ENABLE_DEMO_AUTH=false`; sign in normally through verified email, t
 
 The user-facing catalog reads the database directly via tRPC. No source-code change is needed for new content. Each chapter unlocks sequentially; separate chapter openings remain independent.
 
+## Sichtbarkeit
+
+`Specialty.isVisible` and `Lesson.isVisible` decide whether learners see content. They are separate from the editorial status and never change `Lesson.version`.
+
+- The curriculum editor (`/panel`) lists all Fachgebiete with a Sichtbar/Versteckt switch and shows a switch for every lesson of the selected chapter. Hidden items are dimmed, carry the badge "Versteckt", and stay editable.
+- Hiding a Fachgebiet asks for confirmation and shows how many courses, chapters and lessons disappear. Nothing is deleted.
+- Learner reads hide a specialty and all its lessons, and a hidden lesson, together with the related catalog, path, bookmark, highlight, review and certificate lists. Progress, attempts, highlights and certificates stay in the database and come back when the item is shown again.
+- Visibility changes are written to AuditLog as `PANEL_SPECIALTY_HIDDEN`, `PANEL_SPECIALTY_SHOWN`, `PANEL_LESSON_HIDDEN` and `PANEL_LESSON_SHOWN`.
+- A hidden lesson is skipped by the learning path, so it never blocks the next lesson. A chapter with only hidden lessons is not shown.
+
 ## Reusable schema-driven fields
 
 Text, long text, number, boolean, enum, UTC date/time and foreign-key relation controls are generated from schema metadata. Create forms omit unset default fields; Prisma assigns defaults. Edit forms send only changed fields. Optional fields can be explicitly cleared. Primary keys cannot be changed. Authentication tokens are never exposed in table/details responses; a secret field can be replaced without reading its previous value.

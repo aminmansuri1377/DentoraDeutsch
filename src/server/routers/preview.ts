@@ -4,12 +4,16 @@ import { z } from "zod";
 import { publicProcedure, router } from "../trpc";
 import { readLessonContent } from "../services/lesson-content";
 import { normalizeLetterAnswer } from "@/features/learning/content-tree";
+import {
+  visibleLessonWhere,
+  visibleSpecialtyWhere,
+} from "../services/visibility";
 
 // Only lessons explicitly marked as public previews may be read anonymously.
 const previewWhere = {
   status: "PUBLISHED",
   freePreview: true,
-  chapter: { course: { status: "PUBLISHED" } },
+  AND: [visibleLessonWhere, { chapter: { course: { status: "PUBLISHED" } } }],
 } satisfies Prisma.LessonWhereInput;
 const identifier = z.string().min(1).max(150);
 
@@ -31,10 +35,7 @@ async function requirePublicPreview(db: Prisma.TransactionClient, id?: string) {
   const first = await db.lesson.findFirst({
     where: {
       ...previewWhere,
-      chapter: {
-        ...previewWhere.chapter,
-        courseId: candidate.chapter.courseId,
-      },
+      chapter: { courseId: candidate.chapter.courseId },
     },
     orderBy: [
       { chapter: { position: "asc" } },
@@ -53,6 +54,7 @@ export const previewRouter = router({
     const courses = await ctx.db.course.findMany({
       where: {
         status: "PUBLISHED",
+        specialty: visibleSpecialtyWhere,
         chapters: { some: { lessons: { some: previewWhere } } },
       },
       orderBy: [{ specialty: { position: "asc" } }, { id: "asc" }],

@@ -1,6 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import type { Prisma } from "@prisma/client";
 import { learningReviewEnabled } from "./learning-review";
+import { visibleLessonWhere } from "./visibility";
 export async function accessFor(
   tx: Prisma.TransactionClient,
   userId: string,
@@ -29,7 +30,10 @@ export async function requireLesson(
     where: {
       id: lessonId,
       status: "PUBLISHED",
-      chapter: { course: { status: "PUBLISHED" } },
+      AND: [
+        visibleLessonWhere,
+        { chapter: { course: { status: "PUBLISHED" } } },
+      ],
     },
     include: { chapter: { include: { course: true } } },
   });
@@ -60,6 +64,7 @@ export async function requireLesson(
         where: {
           chapter: { courseId: lesson.chapter.courseId },
           AND: [
+            visibleLessonWhere,
             {
               OR: [
                 { status: "PUBLISHED" },
