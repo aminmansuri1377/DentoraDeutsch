@@ -23,11 +23,16 @@ The user-facing catalog reads the database directly via tRPC. No source-code cha
 
 `Specialty.isVisible` and `Lesson.isVisible` decide whether learners see content. They are separate from the editorial status and never change `Lesson.version`.
 
-- The curriculum editor (`/panel`) lists all Fachgebiete with a Sichtbar/Versteckt switch and shows a switch for every lesson of the selected chapter. Hidden items are dimmed, carry the badge "Versteckt", and stay editable.
-- Hiding a Fachgebiet asks for confirmation and shows how many courses, chapters and lessons disappear. Nothing is deleted.
+- The curriculum editor (`/panel/curriculum`) lists all Fachgebiete with a Sichtbar/Versteckt switch and shows a switch for every lesson of the selected chapter. Hidden items are dimmed, carry the badge "Versteckt", and stay editable.
+- The dedicated Sichtbarkeit page (`/panel/sichtbarkeit`) lists every Fachgebiet in position order with server-computed counts (courses, chapters, lessons, visible and hidden lessons). It has a title search, a status filter (Alle, Sichtbar, Versteckt) and two confirmed bulk actions, "Alle anzeigen" and "Alle verstecken". Both pages invalidate the other view after a change.
+- Hiding a Fachgebiet asks for confirmation and shows how many courses, chapters and lessons disappear. Nothing is deleted. The dialog is shared with the curriculum editor.
 - Learner reads hide a specialty and all its lessons, and a hidden lesson, together with the related catalog, path, bookmark, highlight, review and certificate lists. Progress, attempts, highlights and certificates stay in the database and come back when the item is shown again.
-- Visibility changes are written to AuditLog as `PANEL_SPECIALTY_HIDDEN`, `PANEL_SPECIALTY_SHOWN`, `PANEL_LESSON_HIDDEN` and `PANEL_LESSON_SHOWN`.
+- Visibility changes are written to AuditLog as `PANEL_SPECIALTY_HIDDEN`, `PANEL_SPECIALTY_SHOWN`, `PANEL_LESSON_HIDDEN` and `PANEL_LESSON_SHOWN`. The bulk action runs in one transaction and writes one entry per Fachgebiet.
 - A hidden lesson is skipped by the learning path, so it never blocks the next lesson. A chapter with only hidden lessons is not shown.
+
+## Searching the curriculum
+
+The curriculum editor (`/panel/curriculum`) has its own search box. `panel.curriculumSearch` finds Fachgebiete, courses, chapters and lessons by title, and also by course/lesson slug or lesson id. It needs at least two characters and returns 50 hits at most. Results are flat, carry the breadcrumb, the type and the badges "Entwurf" and "Versteckt". Hidden and draft items are included on purpose. Clicking a result opens exactly that item in the editor and scrolls back to the selectors.
 
 ## Reusable schema-driven fields
 

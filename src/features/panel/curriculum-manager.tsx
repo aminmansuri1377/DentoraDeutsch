@@ -1,6 +1,6 @@
 "use client";
-import { useState } from "react";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useRef, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTRPC } from "@/trpc/provider";
 import { Button } from "@/components/ui/button";
 import { Loading, ErrorNotice } from "@/components/ui/feedback";
@@ -9,6 +9,9 @@ import { RecordEditor } from "./record-editor";
 import { DeleteDialog } from "./delete-dialog";
 import { contentText, parseContent } from "@/features/learning/content-tree";
 import { enumLabels } from "./labels";
+import { CurriculumSearch } from "./curriculum-search";
+import { VisibilityConfirm } from "./visibility-confirm";
+import type { CurriculumHit } from "@/server/panel/curriculum";
 
 function recordLabel(record: PanelRecord) {
   if (record.values.kind === "CONTENT_TREE")
@@ -35,7 +38,9 @@ function recordLabel(record: PanelRecord) {
 
 export function CurriculumManager({ models }: { models: PanelModel[] }) {
   const api = useTRPC();
+  const cache = useQueryClient();
   const tree = useQuery(api.panel.curriculum.queryOptions());
+  const selects = useRef<HTMLDivElement>(null);
   const [specialtyId, setSpecialty] = useState(""),
     [courseId, setCourse] = useState(""),
     [chapterId, setChapter] = useState(""),
@@ -78,6 +83,10 @@ export function CurriculumManager({ models }: { models: PanelModel[] }) {
         await setSpecialtyVisibility.mutateAsync({ id, isVisible: next });
       else await setVisibility.mutateAsync({ id, isVisible: next });
       await tree.refetch();
+      // The Sichtbarkeit page shows the same state in its own query.
+      await cache.invalidateQueries({
+        queryKey: api.panel.specialtyVisibility.queryKey(),
+      });
     } catch (error) {
       setOverrides((current) => {
         const { [id]: reverted, ...rest } = current;
@@ -119,6 +128,15 @@ export function CurriculumManager({ models }: { models: PanelModel[] }) {
     content.data?.questions.find(
       (item) => item.record.values.id === questionId,
     ) ?? content.data?.questions[0];
+  function selectHit(hit: CurriculumHit) {
+    setSpecialty(hit.specialtyId ?? "");
+    setCourse(hit.courseId ?? "");
+    setChapter(hit.chapterId ?? "");
+    setLesson(hit.type === "Lesson" ? hit.id : "");
+    requestAnimationFrame(() =>
+      selects.current?.scrollIntoView({ behavior: "smooth", block: "center" }),
+    );
+  }
   const edit = (model: string, record: PanelRecord) =>
     setEditor({ model, record });
   const nextPosition = (rows: PanelRecord[], field = "position") =>
@@ -195,7 +213,8 @@ export function CurriculumManager({ models }: { models: PanelModel[] }) {
         Fachgebiet, Kapitel und Lektion auswählen. Die Änderungen erscheinen
         nach dem Speichern in der Lernplattform.
       </p>
-      <div className="curriculum-selects">
+      <CurriculumSearch onSelect={selectHit} />
+      <div className="curriculum-selects" ref={selects}>
         <label>
           Fachgebiet
           <select
@@ -262,7 +281,7 @@ export function CurriculumManager({ models }: { models: PanelModel[] }) {
           </select>
         </label>
       </div>
-      <section className="panel-data-card">
+      {/* <section className="panel-data-card">
         <h2>Sichtbarkeit der Fachgebiete</h2>
         <p>
           Versteckte Inhalte verschwinden aus der Lernplattform. Es wird nichts
@@ -310,38 +329,22 @@ export function CurriculumManager({ models }: { models: PanelModel[] }) {
             );
           })}
         </div>
-      </section>
+      </section> */}
       {confirmation && (
-        <section
-          className="panel-data-card"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Fachgebiet verstecken"
+        <VisibilityConfirm
+          title={`„${confirmation.title}“ verstecken?`}
+          busy={busy[confirmation.id]}
+          onCancel={() => setConfirmSpecialty(undefined)}
+          onConfirm={() => {
+            const id = confirmation.id;
+            setConfirmSpecialty(undefined);
+            void applyVisibility("Specialty", id, false);
+          }}
         >
-          <h2>„{confirmation.title}“ verstecken?</h2>
-          <p>
-            {confirmation.impact.courses} Kurse, {confirmation.impact.chapters}{" "}
-            Kapitel und {confirmation.impact.lessons} Lektionen verschwinden aus
-            der Lernplattform. Es wird nichts gelöscht.
-          </p>
-          <div className="content-node-actions">
-            <Button
-              variant="secondary"
-              onClick={() => setConfirmSpecialty(undefined)}
-            >
-              Abbrechen
-            </Button>
-            <Button
-              onClick={() => {
-                const id = confirmation.id;
-                setConfirmSpecialty(undefined);
-                void applyVisibility("Specialty", id, false);
-              }}
-            >
-              Ausblenden
-            </Button>
-          </div>
-        </section>
+          {confirmation.impact.courses} Kurse, {confirmation.impact.chapters}{" "}
+          Kapitel und {confirmation.impact.lessons} Lektionen verschwinden aus
+          der Lernplattform. Es wird nichts gelöscht.
+        </VisibilityConfirm>
       )}
       {chapter && (
         <section className="panel-data-card">

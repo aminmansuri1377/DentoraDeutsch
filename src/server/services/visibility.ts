@@ -19,3 +19,23 @@ export const visibleLessonWhere = {
 export const visibleCourseWhere = {
   specialty: visibleSpecialtyWhere,
 } satisfies Prisma.CourseWhereInput;
+
+/**
+ * The editorial status rule of the catalog: published lessons plus the planned
+ * dentigo-path drafts, which the path shows as "In Vorbereitung".
+ */
+export const learnerLessonStatusWhere = {
+  OR: [
+    { status: "PUBLISHED" },
+    { status: "DRAFT", slug: { startsWith: "dentigo-path-" } },
+  ],
+} satisfies Prisma.LessonWhereInput;
+
+/** Everything a learner may see: visible lesson in a published, visible course. */
+export const learnerLessonWhere = {
+  AND: [
+    visibleLessonWhere,
+    learnerLessonStatusWhere,
+    { chapter: { course: { status: "PUBLISHED" } } },
+  ],
+} satisfies Prisma.LessonWhereInput;

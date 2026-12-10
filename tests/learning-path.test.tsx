@@ -9,6 +9,14 @@ import { pathState } from "../src/features/learning/path-state";
 vi.mock("next/image", () => ({
   default: ({ priority, ...props }: any) => <img {...props} />,
 }));
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => new URLSearchParams(),
+  useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
+}));
+// The search bar needs the trpc and query providers; it has its own test.
+vi.mock("@/features/learning/components/learning-search", () => ({
+  LearningSearch: () => null,
+}));
 const course: CourseView = {
   id: "endo",
   title: "Endodontologie",

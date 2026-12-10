@@ -4,7 +4,10 @@ import { allMetadata } from "../panel/registry";
 import {
   curriculumTree,
   curriculumLesson,
+  curriculumSearch,
+  specialtyVisibilityList,
   setSpecialtyVisibility,
+  setAllSpecialtiesVisibility,
   setLessonVisibility,
 } from "../panel/curriculum";
 import {
@@ -31,6 +34,15 @@ export const panelRouter = router({
     .input(z.object({ id: z.string().min(1).max(150), isVisible: z.boolean() }))
     .mutation(({ ctx, input }) =>
       setSpecialtyVisibility(input.id, input.isVisible, ctx.panel.actorId),
+    ),
+  specialtyVisibility: panelProcedure.query(() => specialtyVisibilityList()),
+  curriculumSearch: panelProcedure
+    .input(z.object({ query: z.string().trim().min(2).max(100) }))
+    .query(({ input }) => curriculumSearch(input.query)),
+  setAllSpecialtiesVisibility: panelProcedure
+    .input(z.object({ isVisible: z.boolean() }))
+    .mutation(({ ctx, input }) =>
+      setAllSpecialtiesVisibility(input.isVisible, ctx.panel.actorId),
     ),
   setLessonVisibility: panelProcedure
     .input(z.object({ id: z.string().min(1).max(150), isVisible: z.boolean() }))

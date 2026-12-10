@@ -1,8 +1,11 @@
 import { z } from "zod";
+import { TRPCError } from "@trpc/server";
 import { protectedProcedure, router } from "../trpc";
+import { limit } from "../rate-limit";
 import { requireLesson } from "../services/access";
 import { startLesson, submitAnswer, finishLesson } from "../services/learning";
 import { getLearningCatalog } from "../services/catalog";
+import { searchLearnerContent } from "../services/search";
 import { readLessonContent } from "../services/lesson-content";
 import { visibleLessonWhere } from "../services/visibility";
 export const learningRouter = router({
@@ -48,6 +51,16 @@ export const learningRouter = router({
   catalog: protectedProcedure.query(({ ctx }) =>
     getLearningCatalog(ctx.db, ctx.userId),
   ),
+  search: protectedProcedure
+    .input(z.object({ query: z.string().trim().min(2).max(100) }))
+    .query(async ({ ctx, input }) => {
+      if (!(await limit(`search:${ctx.userId}`, 60)))
+        throw new TRPCError({
+          code: "TOO_MANY_REQUESTS",
+          message: "Bitte warte einen Moment.",
+        });
+      return searchLearnerContent(ctx.db, input.query);
+    }),
   lesson: protectedProcedure
     .input(z.object({ id: z.string() }))
     .query(async ({ ctx, input }) => {

@@ -847,3 +847,237 @@
   color: #4e395f;
   resize: vertical;
 }
+
+/* Sichtbarkeit page */
+.visibility-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin: 26px 0 12px;
+}
+.visibility-toolbar > label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 280px;
+  margin: 0;
+  padding: 0 12px;
+  background: white;
+  border: 1px solid #e9e2f0;
+  border-radius: 10px;
+  color: #a493b1;
+}
+.visibility-toolbar input {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 11px 0;
+  font-size: 12px;
+}
+.visibility-filters {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: white;
+  border: 1px solid #e9e2f0;
+  border-radius: 10px;
+}
+.visibility-filters button {
+  border: 0;
+  background: transparent;
+  border-radius: 7px;
+  padding: 7px 12px;
+  font-size: 11px;
+  color: #8a7b99;
+  cursor: pointer;
+}
+.visibility-filters button[aria-pressed="true"] {
+  background: #f0e6fb;
+  color: #7642bd;
+  font-weight: 700;
+}
+.visibility-bulk {
+  display: flex;
+  gap: 10px;
+  margin-left: auto;
+}
+.visibility-summary {
+  font-size: 11px;
+  color: #a99ab4;
+  margin-bottom: 18px;
+}
+.visibility-list {
+  display: grid;
+  gap: 12px;
+}
+.visibility-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 18px 22px;
+  background: white;
+  border: 1px solid #e9e2f0;
+  border-radius: 14px;
+}
+.visibility-row[data-hidden="true"] {
+  opacity: 0.62;
+}
+.visibility-row > div:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.visibility-row strong {
+  font-size: 14px;
+  color: #4e395f;
+}
+.visibility-row small {
+  display: block;
+  margin-top: 6px;
+  font-size: 11px;
+  color: #a08cad;
+}
+.visibility-row .content-node-actions {
+  margin: 0;
+}
+.visibility-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+  font-size: 11px;
+  color: #9160d0;
+}
+.visibility-switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 7px 14px 7px 7px;
+  border: 1px solid #e5dced;
+  border-radius: 999px;
+  background: white;
+  font-size: 12px;
+  color: #8a7b99;
+  cursor: pointer;
+}
+.visibility-switch:disabled {
+  opacity: 0.65;
+  cursor: progress;
+}
+.visibility-switch-track {
+  position: relative;
+  flex-shrink: 0;
+  width: 44px;
+  height: 24px;
+  border-radius: 999px;
+  background: #ddd4e7;
+  transition: background 0.15s;
+}
+.visibility-switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 3px #33204235;
+  transition: transform 0.15s;
+}
+.visibility-switch[aria-checked="true"] {
+  border-color: #cfe6d6;
+  color: #4f7a5f;
+}
+.visibility-switch[aria-checked="true"] .visibility-switch-track {
+  background: #6cb98a;
+}
+.visibility-switch[aria-checked="true"] .visibility-switch-knob {
+  transform: translateX(20px);
+}
+.visibility-empty {
+  padding: 28px 0;
+  font-size: 12px;
+  color: #8a7b99;
+}
+
+/* Curriculum search */
+.curriculum-search {
+  margin: 24px 0;
+}
+.curriculum-search h2 {
+  font-size: 17px;
+}
+.curriculum-search-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0 12px;
+  background: #f8f5fb;
+  border-radius: 10px;
+  color: #a493b1;
+}
+.curriculum-search-input input {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 11px 0;
+  font-size: 12px;
+}
+.curriculum-search-hint {
+  margin-top: 8px;
+  font-size: 10px;
+  color: #b0a2bd;
+}
+.curriculum-search-empty {
+  padding: 14px 0;
+  font-size: 12px;
+  color: #8a7b99;
+}
+.curriculum-search-results {
+  display: grid;
+  gap: 2px;
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+.curriculum-search-results button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 4px;
+  border: 0;
+  border-top: 1px solid #f1eaf7;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.curriculum-search-results button:hover {
+  background: #faf7fe;
+}
+.curriculum-search-main {
+  min-width: 0;
+}
+.curriculum-search-main strong {
+  display: block;
+  font-size: 12px;
+  color: #4e395f;
+  overflow-wrap: anywhere;
+}
+.curriculum-search-main small {
+  display: block;
+  margin-top: 4px;
+  font-size: 10px;
+  color: #a08cad;
+}
+.curriculum-search-badges {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}

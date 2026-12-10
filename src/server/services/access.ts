@@ -1,7 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import type { Prisma } from "@prisma/client";
 import { learningReviewEnabled } from "./learning-review";
-import { visibleLessonWhere } from "./visibility";
+import { learnerLessonStatusWhere, visibleLessonWhere } from "./visibility";
 export async function accessFor(
   tx: Prisma.TransactionClient,
   userId: string,
@@ -65,12 +65,7 @@ export async function requireLesson(
           chapter: { courseId: lesson.chapter.courseId },
           AND: [
             visibleLessonWhere,
-            {
-              OR: [
-                { status: "PUBLISHED" },
-                { status: "DRAFT", slug: { startsWith: "dentigo-path-" } },
-              ],
-            },
+            learnerLessonStatusWhere,
             {
               OR: [
                 { chapter: { position: { lt: lesson.chapter.position } } },

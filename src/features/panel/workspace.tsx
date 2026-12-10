@@ -17,6 +17,7 @@ import {
   Settings2,
   GraduationCap,
   Inbox,
+  Eye,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -27,7 +28,13 @@ import { RecordTable, displayValue } from "./record-table";
 import { RecordEditor } from "./record-editor";
 import { DeleteDialog } from "./delete-dialog";
 import { CurriculumManager } from "./curriculum-manager";
+import { VisibilityManager } from "./visibility-manager";
 import { ReportsManager } from "./reports-manager";
+const sectionLabels: Record<string, string> = {
+  curriculum: "Lehrplan bearbeiten",
+  sichtbarkeit: "Sichtbarkeit",
+  meldungen: "Meldungen",
+};
 const groupIcons: Record<string, typeof Database> = {
   Lerninhalte: BookOpen,
   "Mitglieder & Zugang": Users,
@@ -87,6 +94,13 @@ export function PanelWorkspace({
           >
             <BookOpen size={17} />
             Lehrplan bearbeiten
+          </Link>
+          <Link
+            href="/panel/sichtbarkeit"
+            className={selected === "sichtbarkeit" ? "active" : ""}
+          >
+            <Eye size={17} />
+            Sichtbarkeit
           </Link>
           <Link
             href="/panel/meldungen"
@@ -149,7 +163,10 @@ export function PanelWorkspace({
       <div className="panel-main">
         <header className="panel-topbar">
           <span>
-            Arbeitsbereich / <strong>{current?.label ?? "Übersicht"}</strong>
+            Arbeitsbereich /{" "}
+            <strong>
+              {sectionLabels[selected ?? ""] ?? current?.label ?? "Übersicht"}
+            </strong>
           </span>
           <span className="panel-mode">
             {testMode ? "Testumgebung" : "Administration"}
@@ -158,6 +175,8 @@ export function PanelWorkspace({
         </header>
         {selected === "meldungen" ? (
           <ReportsManager />
+        ) : selected === "sichtbarkeit" ? (
+          <VisibilityManager />
         ) : selected === "curriculum" ? (
           <CurriculumManager models={models} />
         ) : current ? (

@@ -11,6 +11,9 @@ Implemented in this revision:
 - Four saved-content tabs: lessons, questions, highlights, review. Added question-save and question-report controls, text highlighting and link sharing.
 - Automatic lesson-version bump on panel content changes and structural publishing checks.
 - Visible/hidden switch for every Fachgebiet and every Lektion in the panel. Hiding removes content from the learner site without deleting data; it does not change status, version, progress or certificates. The learning path skips hidden lessons.
+- Dedicated `/panel/sichtbarkeit` page: all Fachgebiete with server counts, title search, status filter, accessible switch and confirmed bulk actions ("Alle anzeigen", "Alle verstecken").
+- Curriculum search in `/panel/curriculum` over courses, chapters and lessons, hidden items and drafts included, with direct selection in the editor.
+- Learner search on `/lernen?q=…` over courses, chapters and lessons. It applies the same visibility and status rules as the catalog and never returns lesson body text.
 - Learner content problem reports ("Problem melden") on text steps and questions, with an optional private screenshot, a dedicated review queue at `/panel/meldungen`, app/panel deep links and audited status handling.
 - Goals and the league leaderboard share one bottom-navigation item: `/ziele` with in-page tabs (`/ziele?tab=rangliste`); the former `/liga` route permanently redirects to the Rangliste tab.
 

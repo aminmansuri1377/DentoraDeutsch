@@ -1,0 +1,117 @@
+.search {
+  margin: 0 0 18px;
+}
+.field {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 0 12px 0 14px;
+  background: #fff;
+  border: 1px solid #e9e0f5;
+  border-radius: 16px;
+  color: #a092b0;
+  box-shadow: 0 4px 14px #8255c514;
+}
+.field:focus-within {
+  border-color: #b795e8;
+  box-shadow: 0 0 0 3px #ae8ae433;
+}
+.field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font-size: 13px;
+  color: #493368;
+  padding: 12px 0;
+}
+.field input::placeholder {
+  color: #ad9fbb;
+}
+.field input::-webkit-search-cancel-button {
+  display: none;
+}
+.clear {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: #f2ecfc;
+  color: #7546b8;
+  cursor: pointer;
+}
+.results {
+  margin-top: 14px;
+}
+.groupTitle {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #a294b4;
+  margin: 16px 0 8px;
+}
+.groupTitle:first-child {
+  margin-top: 0;
+}
+.hit {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  background: #fff;
+  border: 1px solid #e9e1f3;
+  border-radius: 16px;
+  color: #655078;
+  text-align: left;
+  cursor: pointer;
+}
+.hit:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+.hitText {
+  flex: 1;
+  min-width: 0;
+}
+.hitText strong {
+  display: block;
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.hitText small {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  color: #a394b3;
+  overflow-wrap: anywhere;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: #f2ecfc;
+  color: #9160d0;
+  font-size: 10px;
+  font-weight: 700;
+}
+.state {
+  padding: 26px 12px;
+  text-align: center;
+  color: #9c8eac;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.search button:focus-visible {
+  outline: 3px solid #ae8ae4;
+  outline-offset: 3px;
+}

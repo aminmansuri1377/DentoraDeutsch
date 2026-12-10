@@ -1,7 +1,7 @@
 import "server-only";
 import type { Prisma } from "@prisma/client";
 import { learningReviewEnabled } from "./learning-review";
-import { visibleSpecialtyWhere } from "./visibility";
+import { learnerLessonStatusWhere, visibleSpecialtyWhere } from "./visibility";
 
 /**
  * Keep published content and personal progress in separate reads. A large
@@ -35,13 +35,7 @@ export async function getLearningCatalog(
             title: true,
             guide: true,
             lessons: {
-              where: {
-                isVisible: true,
-                OR: [
-                  { status: "PUBLISHED" },
-                  { status: "DRAFT", slug: { startsWith: "dentigo-path-" } },
-                ],
-              },
+              where: { isVisible: true, ...learnerLessonStatusWhere },
               orderBy: { position: "asc" },
               select: {
                 id: true,
