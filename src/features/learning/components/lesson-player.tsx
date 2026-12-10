@@ -149,17 +149,25 @@ export function LessonPlayer({
       setBusy(false);
     }
   }
+  function scrollToTop() {
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+  }
   async function next() {
     await act(async () => {
       const id = await ensureAttempt();
       if (step + 1 === total) {
         setResult(await onFinish(id));
+        scrollToTop();
         return;
       }
       setStep(step + 1);
       setSelected(undefined);
       setWord("");
       setHint(false);
+      scrollToTop();
     });
   }
   if (result)
@@ -308,7 +316,13 @@ export function LessonPlayer({
       {error && <ErrorNotice message={error} />}
       <div className="lesson-actions">
         {step > 0 && block && (
-          <Button variant="secondary" onClick={() => setStep(step - 1)}>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setStep(step - 1);
+              scrollToTop();
+            }}
+          >
             Zurück
           </Button>
         )}

@@ -1,5 +1,5 @@
 import type { SeedOperation } from "./seed-runner";
-import { pulpLesson } from "./content/dentigo-744";
+import { pulpLesson } from "./content/pulpa-744";
 /** Isolated content namespace: never overwrites existing lessons, answers or progress. */
 export async function importFirstLesson(run: SeedOperation) {
   if (
@@ -10,9 +10,9 @@ export async function importFirstLesson(run: SeedOperation) {
     return;
   const specialty = await run((db) =>
     db.specialty.upsert({
-      where: { slug: "dentigo-endodontologie" },
+      where: { slug: "endodontologie-grundlagen" },
       create: {
-        slug: "dentigo-endodontologie",
+        slug: "endodontologie-grundlagen",
         title: "Endodontologie",
         description: "Biologische Grundlagen: Pulpa und Dentin",
         position: -1,
@@ -22,9 +22,9 @@ export async function importFirstLesson(run: SeedOperation) {
   );
   const course = await run((db) =>
     db.course.upsert({
-      where: { slug: "dentigo-endodontologie" },
+      where: { slug: "endodontologie-grundlagen" },
       create: {
-        slug: "dentigo-endodontologie",
+        slug: "endodontologie-grundlagen",
         specialtyId: specialty.id,
         title: "Endodontologie: Pulpa und Dentin",
         description:
@@ -77,7 +77,6 @@ export async function importFirstLesson(run: SeedOperation) {
             index === 0
               ? "/lessons/pulp-zones.webp"
               : "/lessons/odontoblasts.svg",
-          sourceUrl: "https://app.dentigoapp.com/fa/lesson/744",
         },
         update: {},
       }),

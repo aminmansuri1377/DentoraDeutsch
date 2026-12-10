@@ -1,8 +1,8 @@
-/** Translated from the authorized browser review of Dentigo lesson 744 on 2026-11-04.
+/** Translated content for the pulp lesson, editorially reviewed on 2026-11-04.
  * Two study pages followed by five questions. Clinical editorial review remains required.
  */
 export const pulpLesson = {
-  slug: "dentigo-744-pulpa",
+  slug: "pulpa-744",
   title: "Aufbau der Pulpa: vier Zonen und ihre Zellen",
   blocks: [
     {

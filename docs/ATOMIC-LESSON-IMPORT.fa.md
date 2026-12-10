@@ -49,7 +49,7 @@ if ($LASTEXITCODE -eq 0) {
 همان فرمان قبلی را اجرا کن:
 
 ```powershell
-npm run db:import:preuploaded -- --source "D:\dev\dento\Dentigo-Crawler-v3.3.2-Fast-Answers" --manifest "D:\dev\dento\Dentora-Course-Media\image-manifest.json" --apply --publish
+npm run db:import:preuploaded -- --source "D:\dev\dento\crawler-output" --manifest "D:\dev\dento\Dentora-Course-Media\image-manifest.json" --apply --publish
 ```
 
 در `DATABASE_IMPORT_CONFIG` باید `lessonWriteMode: "single-statement"` دیده شود.

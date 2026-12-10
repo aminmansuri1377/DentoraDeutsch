@@ -11,17 +11,25 @@ it("keeps user completion flags separate without filtering course visibility", a
   ];
   const courses = [
     {
-      id: "course", slug: "dentigo-path-course", title: "Course", description: "",
-      access: "FREE", specialty: { id: "s", title: "Specialty" },
+      id: "course",
+      slug: "planned-path-course",
+      title: "Course",
+      description: "",
+      access: "FREE",
+      specialty: { id: "s", title: "Specialty" },
       chapters: [{ id: "c", title: "Chapter", guide: "", lessons }],
     },
   ];
   const findManyCourses = vi.fn().mockResolvedValue(courses);
-  const findManyProgress = vi.fn().mockImplementation(({ where }) =>
-    Promise.resolve(where.userId === "alice"
-      ? [{ lessonId: "l1", completedAt: new Date("2026-01-01T00:00:00Z") }]
-      : []),
-  );
+  const findManyProgress = vi
+    .fn()
+    .mockImplementation(({ where }) =>
+      Promise.resolve(
+        where.userId === "alice"
+          ? [{ lessonId: "l1", completedAt: new Date("2026-01-01T00:00:00Z") }]
+          : [],
+      ),
+    );
   const db = {
     course: { findMany: findManyCourses },
     lessonProgress: { findMany: findManyProgress },

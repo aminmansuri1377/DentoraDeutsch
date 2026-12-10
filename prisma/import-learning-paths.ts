@@ -12,7 +12,7 @@ export async function importLearningPaths(run: SeedOperation) {
   await importFirstLesson(run);
   for (const [index, path] of referencePaths.entries()) {
     const slug =
-      index === 0 ? "dentigo-endodontologie" : `dentigo-path-${index + 1}`;
+      index === 0 ? "endodontologie-grundlagen" : `planned-path-${index + 1}`;
     const specialty = await run((db) =>
       db.specialty.upsert({
         where: { slug: index === 0 ? slug : `fachgebiet-${index + 1}` },
@@ -60,7 +60,7 @@ export async function importLearningPaths(run: SeedOperation) {
           create: {
             chapterId: chapter.id,
             position: lessonIndex + 1,
-            slug: `dentigo-path-${index + 1}-1-${lessonIndex + 1}`,
+            slug: `planned-path-${index + 1}-1-${lessonIndex + 1}`,
             title,
             status: "DRAFT",
           },

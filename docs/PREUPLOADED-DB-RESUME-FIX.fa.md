@@ -28,7 +28,7 @@ git apply .\Dentora-preuploaded-db-resume-fix.patch
 همان دستور قبل را اجرا کن:
 
 ```powershell
-npm run db:import:preuploaded -- --source "D:\dev\dento\Dentigo-Crawler-v3.3.2-Fast-Answers" --manifest "D:\dev\dento\Dentora-Course-Media\image-manifest.json" --apply --publish
+npm run db:import:preuploaded -- --source "D:\dev\dento\crawler-output" --manifest "D:\dev\dento\Dentora-Course-Media\image-manifest.json" --apply --publish
 ```
 
 خروجی `IMPORT_RESUME` تعداد درس‌های موجود و باقی‌مانده را نشان می‌دهد.
@@ -55,7 +55,7 @@ npm run db:import:preuploaded -- --source "D:\dev\dento\Dentigo-Crawler-v3.3.2-F
 در صورت نیاز به زمان بیشتر، فقط برای همین فرمان می‌توان مهلت تراکنش را تغییر داد:
 
 ```powershell
-npm run db:import:preuploaded -- --source "D:\dev\dento\Dentigo-Crawler-v3.3.2-Fast-Answers" --manifest "D:\dev\dento\Dentora-Course-Media\image-manifest.json" --apply --publish --db-attempts 3 --db-transaction-timeout-ms 180000
+npm run db:import:preuploaded -- --source "D:\dev\dento\crawler-output" --manifest "D:\dev\dento\Dentora-Course-Media\image-manifest.json" --apply --publish --db-attempts 3 --db-transaction-timeout-ms 180000
 ```
 
 افزایش زمان، مشکل مجوز یا دادهٔ نامعتبر را برطرف نمی‌کند؛ ابتدا کد خطا را بررسی کن.

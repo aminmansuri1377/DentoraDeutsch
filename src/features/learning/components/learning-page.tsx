@@ -48,9 +48,7 @@ export function LearningPage() {
         id: c.id,
         title: c.title,
         specialtyId: c.specialty.id,
-        specialtyTitle: c.slug.startsWith("dentigo-path-")
-          ? c.title
-          : c.specialty.title,
+        specialtyTitle: c.slug.includes("-path-") ? c.title : c.specialty.title,
         description: c.description,
         access: c.access,
         reviewMode: c.reviewMode,

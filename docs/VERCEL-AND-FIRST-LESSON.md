@@ -12,7 +12,7 @@ npm run db:migrate
 npm run db:import:first-lesson
 ```
 
-Run the migration/import locally using the existing working Supabase environment and CA configuration. The migration adds LETTER_ORDER and nullable AttemptAnswer.submittedText; it does not reset tables. The importer adds a separate course (`dentigo-endodontologie`) at the top of the catalog and lesson (`dentigo-744-pulpa`), preserving all existing samples, users, attempts and progress. It can be run again without duplicates; it does not overwrite subsequent editorial changes. A newly imported lesson is published only after all its contents are saved.
+Run the migration/import locally using the existing working Supabase environment and CA configuration. The migration adds LETTER_ORDER and nullable AttemptAnswer.submittedText; it does not reset tables. The importer adds a separate course (`endodontologie-grundlagen`) at the top of the catalog and lesson (`pulpa-744`), preserving all existing samples, users, attempts and progress. It can be run again without duplicates; it does not overwrite subsequent editorial changes. A newly imported lesson is published only after all its contents are saved.
 
 In Vercel Production set both AUTH_URL and APP_URL to `https://dentora-deutsch.vercel.app`. Keep local AUTH_URL at localhost. Push the patch changes and redeploy after the migration succeeds. Do not run the content import as part of every Vercel build.
 
@@ -22,7 +22,7 @@ The existing POST handler rejects any Origin different from AUTH_URL and returns
 
 ## Observed source and precise scope
 
-Reviewed through the authorized browser on 2026-11-04: https://app.dentigoapp.com/fa/lesson/744 . The source currently begins Endodontics with "Structure of the pulp: four zones and their cells". This patch imports that ONE complete lesson, not all 33 chapters, nor the remaining four lessons of chapter one.
+Reviewed through the authorized browser on 2026-11-04: lesson 744 of the reference product. The source currently begins Endodontics with "Structure of the pulp: four zones and their cells". This patch imports that ONE complete lesson, not all 33 chapters, nor the remaining four lessons of chapter one.
 
 Observed sequence: two study pages, three single-choice questions (positions 1, 2, 4), one true/false question (3), one letter-order question (5), then results. German content preserves the page division, prompts, options and answer explanations. Letter ordering uses ZELLREICHE for German grammar. Correctness is checked on the server, not inferred from the chosen answer ID. Saved letter answers survive reopening and cannot be changed retroactively.
 

@@ -123,7 +123,7 @@ beforeEach(async () => {
   firstId = await createLesson(first.id, "review-first");
   draftId = await createLesson(
     first.id,
-    "dentigo-path-review-draft",
+    "planned-path-review-draft",
     "DRAFT",
     2,
   );

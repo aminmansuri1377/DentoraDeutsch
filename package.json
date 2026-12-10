@@ -14,7 +14,7 @@
     "db:check": "tsx scripts/check-db.ts",
     "format": "prettier --write src prisma docs",
     "dev:local": "node scripts/dev.mjs --local",
-    "db:import:first-lesson": "tsx prisma/import-dentigo-first-lesson.ts",
+    "db:import:first-lesson": "tsx prisma/import-first-lesson-cli.ts",
     "db:import:paths": "tsx prisma/import-reference-paths.ts",
     "storage:setup": "tsx scripts/setup-storage.ts",
     "deploy:check": "node scripts/check-deploy-content.mjs",

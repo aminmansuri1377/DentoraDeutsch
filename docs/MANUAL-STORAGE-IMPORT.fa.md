@@ -30,7 +30,7 @@ git apply .\Dentora-manual-storage-import.patch
 ## ۲. آماده‌سازی محلیِ تصاویر
 
 ```powershell
-npm run db:prepare:german-media -- --source "D:\dev\dento\Dentigo-Crawler-v3.3.2-Fast-Answers" --output "D:\dev\dento\Dentora-Course-Media"
+npm run db:prepare:german-media -- --source "D:\dev\dento\crawler-output" --output "D:\dev\dento\Dentora-Course-Media"
 ```
 
 این فرمان فقط از فایل‌های موجود تو می‌خواند و تصاویر و نمودارهای لازم را به WebP
@@ -80,7 +80,7 @@ D:\dev\dento\Dentora-Course-Media\curriculum
 ابتدا می‌توانی فقط بررسی کنی؛ این دستور هیچ درس یا سؤال جدیدی ثبت نمی‌کند:
 
 ```powershell
-npm run db:import:preuploaded -- --source "D:\dev\dento\Dentigo-Crawler-v3.3.2-Fast-Answers" --manifest "D:\dev\dento\Dentora-Course-Media\image-manifest.json"
+npm run db:import:preuploaded -- --source "D:\dev\dento\crawler-output" --manifest "D:\dev\dento\Dentora-Course-Media\image-manifest.json"
 ```
 
 خروجی موفق `PREUPLOADED_MEDIA_OK` و بعد `DRY_RUN_OK` است. بررسی، مشخصات باکت و
@@ -100,7 +100,7 @@ D:\dev\dento\dentora\.import-reports\german-preuploaded-check.json
 وقتی بررسی موفق شد، انتقال واقعی محتوا:
 
 ```powershell
-npm run db:import:preuploaded -- --source "D:\dev\dento\Dentigo-Crawler-v3.3.2-Fast-Answers" --manifest "D:\dev\dento\Dentora-Course-Media\image-manifest.json" --apply --publish
+npm run db:import:preuploaded -- --source "D:\dev\dento\crawler-output" --manifest "D:\dev\dento\Dentora-Course-Media\image-manifest.json" --apply --publish
 ```
 
 این حالت هیچ تصویر جدیدی آپلود نمی‌کند. متن‌ها، سؤال‌ها، گزینه‌ها، توضیحات، حروف و

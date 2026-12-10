@@ -41,7 +41,7 @@ outline-only lessons are DRAFT and appear as `In Vorbereitung`; no empty lesson
 is presented as playable. Populate its blocks and questions and publish it in
 `/panel` when ready. Do not publish an empty outline.
 
-Reference: https://app.dentigoapp.com/fa/home and its specialty picker.
+Reference: the reference product home page and its specialty picker.
 Paid outlines inspected: `/fa/courses/emergencies-systemic`,
 `/fa/courses/clinical-competence`, `/fa/courses/complete-dentures`,
 `/fa/courses/rotary-endo`.
@@ -56,7 +56,7 @@ competence course retains PURCHASE access, separate from PRO.
 `path-state.ts` is the UI's pure progress calculation. `CategoryCarousel`,
 `LearningPath` and `LearningDashboard` are separate components with scoped CSS.
 The catalog exposes only titles/status/progress of reference drafts whose slug
-starts with `dentigo-path-`; normal editorial drafts remain hidden. The lesson
+starts with `planned-path-`; normal editorial drafts remain hidden. The lesson
 API continues to require PUBLISHED content and entitlement checks.
 
 The source site can unlock some first lessons of later chapters independently.

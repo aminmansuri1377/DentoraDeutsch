@@ -21,13 +21,13 @@ export const visibleCourseWhere = {
 } satisfies Prisma.CourseWhereInput;
 
 /**
- * The editorial status rule of the catalog: published lessons plus the planned
- * dentigo-path drafts, which the path shows as "In Vorbereitung".
+ * Learners see published lessons plus the imported planned-path drafts, whose
+ * slugs carry a "-path-" segment. Editorial drafts stay hidden.
  */
 export const learnerLessonStatusWhere = {
   OR: [
     { status: "PUBLISHED" },
-    { status: "DRAFT", slug: { startsWith: "dentigo-path-" } },
+    { status: "DRAFT", slug: { contains: "-path-" } },
   ],
 } satisfies Prisma.LessonWhereInput;
 

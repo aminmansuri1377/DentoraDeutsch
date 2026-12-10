@@ -387,18 +387,19 @@ export async function cleanupLegacyCurriculum(
         where: { id: { notIn: courseIds } },
         select: { id: true, slug: true },
       })) {
-        const numbered = /^(?:fachgebiet-|dentigo-path-)(\d+)$/.exec(
-          course.slug,
-        );
+        const numbered = /^(?:fachgebiet-|\w+-path-)(\d+)$/.exec(course.slug);
+        const alias = (
+          { zahnaufbau: "restorative", lernmethodik: "dentcast" } as Record<
+            string,
+            string
+          >
+        )[course.slug];
         const key = numbered
           ? legacyTopics[Number(numbered[1]) - 1]
-          : (
-              {
-                "dentigo-endodontologie": "endodontics",
-                zahnaufbau: "restorative",
-                lernmethodik: "dentcast",
-              } as Record<string, string>
-            )[course.slug];
+          : (alias ??
+            (course.slug.includes("endodontologie")
+              ? "endodontics"
+              : undefined));
         const specialtyId = key ? specialtyIds.get(key) : undefined;
         if (!specialtyId) continue;
         await tx.course.update({

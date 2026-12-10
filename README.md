@@ -42,8 +42,6 @@ For production: configure Supabase connection URLs, real AUTH_SECRET/AUTH_URL, S
 
 ## Content
 
-Seed: 17 draft dental specialties, an introduction course, three original short anatomy lessons, badges, inactive example Pro products and current leagues. The anatomy examples cite ADA MouthHealthy. They are demonstration material, not a clinically validated curriculum and not copied from Dentigo. Other content can be created in the panel. Seeding is repeatable and does not overwrite existing records.
-
 ## Checks
 
 ```sh
@@ -67,5 +65,3 @@ Tests cover all-model CRUD, authorization, encrypted panel keys, secret redactio
 - `src/generated/panel-schema.json`: generated metadata; regenerate after schema edits.
 - `prisma`: schema, migration and reusable idempotent seed.
 - `tests`: unit, component and PostgreSQL-backed integration tests.
-
-This release implements the requested mobile layout, desktop CRUD panel and test login. It is not a claim of exact parity with every locked Dentigo feature; [FEATURE-COVERAGE](docs/FEATURE-COVERAGE.md) records remaining product work.

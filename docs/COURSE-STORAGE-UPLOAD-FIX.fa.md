@@ -44,7 +44,7 @@ git apply .\Dentora-course-storage-fix-59aa11a.patch
 ## ۲. اجرای دوبارهٔ انتقال
 
 ```powershell
-npm run db:import:german -- --source "D:\dev\dento\Dentigo-Crawler-v3.3.2-Fast-Answers" --apply --publish --upload-transport curl --upload-concurrency 1 --upload-timeout-ms 60000 --upload-attempts 5
+npm run db:import:german -- --source "D:\dev\dento\crawler-output" --apply --publish --upload-transport curl --upload-concurrency 1 --upload-timeout-ms 60000 --upload-attempts 5
 ```
 
 نشانه‌های پیشرفت:

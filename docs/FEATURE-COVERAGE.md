@@ -25,7 +25,7 @@ Still outside this implementation: media upload pipeline, automatic refund/dispu
 
 # Evidence and coverage ledger
 
-Reference: authenticated Dentigo UI inspected previously and learning path/saved tabs rechecked during this implementation. No purchases, paywall bypass, social posting or wheel spending was performed on the reference. The complete question bank and locked lesson endings were not observed. This is an independent implementation, not source-code extraction.
+Reference: authenticated reference UI inspected previously and learning path/saved tabs rechecked during this implementation. No purchases, paywall bypass, social posting or wheel spending was performed on the reference. The complete question bank and locked lesson endings were not observed. This is an independent implementation, not source-code extraction.
 
 | Capability | Implemented delivery | Remaining / reference uncertainty |
 |---|---|---|
