@@ -2,12 +2,16 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import styles from "./first-visit-opening.module.css";
 
 /** Show on each full site entry/reload, but not on internal SPA route changes. */
 export function FirstVisitOpening() {
   // Rendering the splash in the first paint avoids a flash of the page before hydration.
   const [visible, setVisible] = useState(true);
+  const pathname = usePathname();
+  // The landing page has its own hero animation, so the splash stays out of its way.
+  const isLanding = pathname === "/";
 
   useEffect(() => {
     let ready = document.readyState === "complete";
@@ -32,7 +36,7 @@ export function FirstVisitOpening() {
     };
   }, []);
 
-  if (!visible) return null;
+  if (isLanding || !visible) return null;
   return (
     <div className={styles.overlay} role="status" aria-label="Zahn Uni wird geöffnet" aria-live="polite">
       <div className={styles.stage}>

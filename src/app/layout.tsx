@@ -16,7 +16,10 @@ export default function RootLayout({
   return (
     <html lang="de">
       <body>
-        <Providers><FirstVisitOpening />{children}</Providers>
+        <Providers>
+          <FirstVisitOpening />
+          {children}
+        </Providers>
       </body>
     </html>
   );
